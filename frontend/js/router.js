@@ -108,11 +108,15 @@ const workspaceHomePages = {
     manager: "manager-home"
 };
 
+// Application Navigation History 
+let currentRoute = null; 
+const routeHistory = []; 
 
 export function loadPage(
     page,
     requestId = null,
-    confirmation = null
+    confirmation = null, 
+    options = {}
 ) {
     const contentArea = document.getElementById("contentArea");
 
@@ -128,6 +132,23 @@ export function loadPage(
     // Retrieve available workspaces
     const availableWorkspaces =
         getAvailableWorkspaces();
+
+    // Store the currently displayed page before navigating
+    if ( 
+        !options.skipHistory && 
+        currentRoute && 
+        ( 
+            currentRoute.page !== page ||
+            currentRoute.requestId !== requestId
+        )
+    )
+        { routeHistory.push(currentRoute); }
+
+        currentRoute = {
+            page,
+            requestId
+        }; 
+   
 
     // Bypass workspace requirement for default landing page 
     const isLandingPage = page === "default-landing"; 
@@ -288,3 +309,23 @@ export function loadPage(
     } // End of switch statement
 
 } // End of loadPage function
+
+// ================================
+// RETURN TO PREVIOUS PAGE
+// ================================
+export function navigateBack() { 
+    if (routeHistory.length === 0) { 
+        return false; 
+    }
+
+    const previousRoute = routeHistory.pop(); 
+
+    loadPage( 
+        previousRoute.page, 
+        previousRoute.requestId, 
+        null, 
+        { skipHistory: true }
+    ); 
+
+    return true; 
+}

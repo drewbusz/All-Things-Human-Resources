@@ -79,6 +79,9 @@ export function renderProcessRequestForm(
         </div>
     `;
 
+    // Add required field indicators.
+    addRequiredFieldIndicators(requestForm);
+
     // ---------------------------------------
     // Safely populate the request information 
     // ---------------------------------------
@@ -138,7 +141,7 @@ export function renderAuthorizedRequestProcessingForm(
                 </select>
             </div>
             <div class="form-field">
-                <label for="request-confidentiality">Confidentiality Level</label>
+                <label for="assignment-confidentiality">Confidentiality Level</label>
                 <select id="assignment-confidentiality" name="confidentiality_level" required>
                     <option value="">Select Confidentiality</option>
                     <option value="Nonconfidential">Nonconfidential</option>
@@ -167,11 +170,7 @@ export function renderAuthorizedRequestProcessingForm(
                 <label for="assignment-completion">
                     Expected Completion
                 </label>
-                <input
-                    type="date"
-                    id="assignment-completion"
-                    required
-                >
+                <input type="date" id="assignment-completion" required>
             </div>
 
             <div class="form-actions">
@@ -184,7 +183,10 @@ export function renderAuthorizedRequestProcessingForm(
         </div>
     `;
 
-    // Confidentiality selection 
+    // Make all fields required 
+    addRequiredFieldIndicators(requestForm);
+
+    // Confidentiality selection
     const confidentialitySelect = requestForm.querySelector("#assignment-confidentiality");
     confidentialitySelect.value = request.confidentiality_level ?? "";
 
@@ -277,7 +279,7 @@ export function renderRequestIntakeForm(
     typeFields,
     fieldValues
 ) {
-
+    console.log(fieldValues.length); 
     // Render request specific fields 
     const fieldRows = renderFieldRows(typeFields, fieldValues); 
 
@@ -297,7 +299,7 @@ export function renderRequestIntakeForm(
             </div>
 
             <div class="form-field">
-                <label for="request-confidentiality">Confidentiality Level</label>
+                <label for="assignment-confidentiality">Confidentiality Level</label>
                 <select id="assignment-confidentiality" name="confidentiality_level" required>
                     <option value="">Select Confidentiality</option>
                     <option value="Nonconfidential">Nonconfidential</option>
@@ -316,6 +318,8 @@ export function renderRequestIntakeForm(
         </div>
     `;
 
+    // Add required field indicators.
+    addRequiredFieldIndicators(requestForm);
 
     // Populate request fields
     const requestFieldsContainer = requestForm.querySelector("#request-fields"); 
@@ -425,7 +429,7 @@ export function loadRequestNotes(
     addNote.innerHTML = `
         <label for="new-note">Add New Note</label>
 
-        <textarea id="new-note" name="new-note" rows="4" placeholder="Enter a note..."></textarea>
+        <textarea id="new-note" name="new-note" rows="4" placeholder="Enter a note..." required></textarea>
 
         <div class="note-actions">
             <p id="note-message" class="note-message" aria-live="polite"></p>
@@ -523,250 +527,6 @@ export function renderRequestRows(requests) {
 
     return requestRows;
 
-}
-
-// RENDER FIELD ROWS
-
-function renderFieldRows(requestFields, fieldValues = []) {
-
-    // Match saved values to their field definitions
-    const savedValues = new Map(
-        fieldValues.map(field => [
-            String(field.field_id),
-            field.field_val ?? field.field_value ?? ""
-        ])
-    );
-
-    return requestFields.map(field => {
-
-        const fieldId = `field-${field.field_id}`;
-        const value =
-            savedValues.get(String(field.field_id)) ?? "";
-
-        // Create field container
-        const fieldItem = document.createElement("div");
-        fieldItem.classList.add("field-item");
-
-        // Create label
-        const label = document.createElement("label");
-        label.classList.add("field-label");
-        label.htmlFor = fieldId;
-        label.textContent = field.field_label;
-
-        // Create input element
-        let fieldInput;
-
-        switch (field.field_type) {
-
-            case "date":
-                fieldInput = document.createElement("input");
-                fieldInput.type = "date";
-                fieldInput.value = formatDateForInput(value);
-                break;
-
-            case "number":
-                fieldInput = document.createElement("input");
-                fieldInput.type = "number";
-                fieldInput.value = value;
-                break;
-
-            case "textarea":
-                fieldInput = document.createElement("textarea");
-                fieldInput.value = value;
-                break;
-
-            default:
-                fieldInput = document.createElement("input");
-                fieldInput.type = "text";
-                fieldInput.value = value;
-        }
-
-        // Assign common attributes
-        fieldInput.id = fieldId;
-        fieldInput.dataset.fieldId = field.field_id;
-        fieldInput.required = Boolean(field.is_required);
-
-        // Assemble field row
-        const fieldValue = document.createElement("div");
-        fieldValue.classList.add("field-value");
-        fieldValue.appendChild(fieldInput);
-
-        fieldItem.appendChild(label);
-        fieldItem.appendChild(fieldValue);
-
-        return fieldItem;
-    });
-}
-
-function renderStaticFieldRows(
-    requestFields,
-    fieldValues = []
-) {
-    // Match saved values to their field definitions
-    const savedValues = new Map(
-        fieldValues.map(field => [
-            String(field.field_id),
-            field.field_val ?? field.field_value ?? ""
-        ])
-    );
-
-    return requestFields.map(field => {
-
-        const value =
-            savedValues.get(String(field.field_id)) ?? "";
-
-        // Create field container
-        const fieldItem = document.createElement("div");
-        fieldItem.classList.add("field-item");
-
-        // Create label
-        const label = document.createElement("span");
-        label.classList.add("field-label");
-        label.textContent = field.field_label;
-
-        // Create static value
-        const fieldValue = document.createElement("span");
-        fieldValue.classList.add("field-value");
-
-        // Format date values for display
-        fieldValue.textContent =
-            field.field_type === "date" && value
-                ? formatDateForDisplay(value)
-                : value;
-
-        // Assemble field row
-        fieldItem.appendChild(label);
-        fieldItem.appendChild(fieldValue);
-
-        return fieldItem;
-    });
-}
-
-// STATUS OPTIONS
-function renderStatusOptions(
-    workflowSteps,
-    currentStepId
-) {
-
-    const statusOptions =
-        workflowSteps.map(step => {
-
-            const selected =
-                Number(step.workflow_step_id) ===
-                    Number(currentStepId)
-                    ? "selected"
-                    : "";
-
-
-            return `
-                <option
-                    value="${step.workflow_step_id}"
-                    ${selected}
-                >
-                    ${step.step_name}
-                </option>
-            `;
-
-        }).join("");
-
-
-    return statusOptions;
-}
-
-// HISTORY ROWS
-function renderHistoryRows(requestHistory) {
-
-    return requestHistory.map(history => {
-
-        const row = document.createElement("div");
-
-        row.classList.add("history-item");
-
-        const date =
-            document.createElement("span");
-
-        date.classList.add("history-date");
-
-        date.textContent =
-            formatDateForDisplay(
-                history.date_modified
-            );
-
-        const changedBy =
-            document.createElement("span");
-
-        changedBy.classList.add("history-user");
-
-        changedBy.textContent =
-            formatFieldName(
-                history.changed_by
-            );
-
-        const field =
-            document.createElement("span");
-
-        field.classList.add("history-field");
-
-        field.textContent =
-            formatFieldName(
-                history.modified_field
-            );
-
-        const change =
-            document.createElement("span");
-
-        change.classList.add("history-change");
-
-        change.textContent =
-            `${history.previous_value ?? ""}  >  ${history.current_value ?? ""}`;
-
-        row.appendChild(date);
-        row.appendChild(changedBy);
-        row.appendChild(field);
-        row.appendChild(change);
-
-        return row;
-
-    });
-}
-
-// NOTE ROWS
-function renderNoteRows(requestNotes) {
-
-    return requestNotes.map(note => {
-
-        const row = document.createElement("div");
-        row.classList.add("note-item");
-
-        const date = document.createElement("span");
-        date.classList.add("note-date");
-
-        date.textContent =
-            formatDateForDisplay(
-                note.note_date
-            );
-
-        const createdBy =
-            document.createElement("span");
-
-        createdBy.textContent =
-            formatFieldName(
-                note.created_by
-            );
-
-        const noteText =
-            document.createElement("span");
-
-        noteText.classList.add("note-text");
-
-        noteText.textContent = note.note;
-
-        row.appendChild(date);
-        row.appendChild(createdBy);
-        row.appendChild(noteText);
-
-        return row;
-    });
 }
 
 // SUBMIT NEW APPROVAL REQUEST FORM 
@@ -987,4 +747,297 @@ export function renderManagerApprovalForm(
     });
 
     return form;
+}
+
+// RENDER FIELD ROWS
+function renderFieldRows(requestFields, fieldValues = []) {
+
+    // Match saved values to their field definitions
+    const savedValues = new Map(
+        fieldValues.map(field => [
+            String(field.field_id),
+            field.field_val ?? field.field_value ?? ""
+        ])
+    );
+
+    return requestFields.map(field => {
+
+        const fieldId = `field-${field.field_id}`;
+        const value =
+            savedValues.get(String(field.field_id)) ?? "";
+
+        // Create field container
+        const fieldItem = document.createElement("div");
+        fieldItem.classList.add("field-item");
+
+        // Determine whether the field is required.
+        const isRequired =
+            field.is_required === true ||
+            field.is_required === 1 ||
+            ["1", "true", "yes"].includes(
+                String(field.is_required).trim().toLowerCase()
+            );
+
+        // Create label.
+        const label = document.createElement("label");
+
+        label.classList.add("field-label");
+        label.htmlFor = fieldId;
+
+        // Set the actual label text.
+        label.textContent = field.field_label;
+
+        // Add required indicator.
+        if (isRequired) {
+
+            const requiredIndicator =
+                document.createElement("span");
+
+            requiredIndicator.classList.add("required-indicator");
+            requiredIndicator.textContent = " *";
+
+            label.appendChild(requiredIndicator);
+        }
+
+        // Create input element
+        let fieldInput;
+
+        switch (field.field_type) {
+
+            case "date":
+                fieldInput = document.createElement("input");
+                fieldInput.type = "date";
+                fieldInput.value = formatDateForInput(value);
+                break;
+
+            case "number":
+                fieldInput = document.createElement("input");
+                fieldInput.type = "number";
+                fieldInput.value = value;
+                break;
+
+            case "textarea":
+                fieldInput = document.createElement("textarea");
+                fieldInput.value = value;
+                break;
+
+            default:
+                fieldInput = document.createElement("input");
+                fieldInput.type = "text";
+                fieldInput.value = value;
+        }
+
+        // Assign common attributes
+        fieldInput.id = fieldId;
+        fieldInput.dataset.fieldId = field.field_id;
+        fieldInput.required = isRequired;
+
+        // Assemble field row
+        const fieldValue = document.createElement("div");
+        fieldValue.classList.add("field-value");
+        fieldValue.appendChild(fieldInput);
+
+        fieldItem.appendChild(label);
+        fieldItem.appendChild(fieldValue);
+
+        return fieldItem;
+    });
+}
+
+// Static Field Rows (For Approval Form)
+function renderStaticFieldRows(
+    requestFields,
+    fieldValues = []
+) {
+    // Match saved values to their field definitions
+    const savedValues = new Map(
+        fieldValues.map(field => [
+            String(field.field_id),
+            field.field_val ?? field.field_value ?? ""
+        ])
+    );
+
+    return requestFields.map(field => {
+
+        const value =
+            savedValues.get(String(field.field_id)) ?? "";
+
+        // Create field container
+        const fieldItem = document.createElement("div");
+        fieldItem.classList.add("field-item");
+
+        // Create label
+        const label = document.createElement("span");
+        label.classList.add("field-label");
+        label.textContent = field.field_label;
+
+        // Create static value
+        const fieldValue = document.createElement("span");
+        fieldValue.classList.add("field-value");
+
+        // Format date values for display
+        fieldValue.textContent =
+            field.field_type === "date" && value
+                ? formatDateForDisplay(value)
+                : value;
+
+        // Assemble field row
+        fieldItem.appendChild(label);
+        fieldItem.appendChild(fieldValue);
+
+        return fieldItem;
+    });
+}
+
+// STATUS OPTIONS
+function renderStatusOptions(
+    workflowSteps,
+    currentStepId
+) {
+
+    const statusOptions =
+        workflowSteps.map(step => {
+
+            const selected =
+                Number(step.workflow_step_id) ===
+                    Number(currentStepId)
+                    ? "selected"
+                    : "";
+
+
+            return `
+                <option
+                    value="${step.workflow_step_id}"
+                    ${selected}
+                >
+                    ${step.step_name}
+                </option>
+            `;
+
+        }).join("");
+
+
+    return statusOptions;
+}
+
+// HISTORY ROWS
+function renderHistoryRows(requestHistory) {
+
+    return requestHistory.map(history => {
+
+        const row = document.createElement("div");
+
+        row.classList.add("history-item");
+
+        const date =
+            document.createElement("span");
+
+        date.classList.add("history-date");
+
+        date.textContent =
+            formatDateForDisplay(
+                history.date_modified
+            );
+
+        const changedBy =
+            document.createElement("span");
+
+        changedBy.classList.add("history-user");
+
+        changedBy.textContent =
+            formatFieldName(
+                history.changed_by
+            );
+
+        const field =
+            document.createElement("span");
+
+        field.classList.add("history-field");
+
+        field.textContent =
+            formatFieldName(
+                history.modified_field
+            );
+
+        const change =
+            document.createElement("span");
+
+        change.classList.add("history-change");
+
+        change.textContent =
+            `${history.previous_value ?? ""}  >  ${history.current_value ?? ""}`;
+
+        row.appendChild(date);
+        row.appendChild(changedBy);
+        row.appendChild(field);
+        row.appendChild(change);
+
+        return row;
+
+    });
+}
+
+// NOTE ROWS
+function renderNoteRows(requestNotes) {
+
+    return requestNotes.map(note => {
+
+        const row = document.createElement("div");
+        row.classList.add("note-item");
+
+        const date = document.createElement("span");
+        date.classList.add("note-date");
+
+        date.textContent =
+            formatDateForDisplay(
+                note.note_date
+            );
+
+        const createdBy =
+            document.createElement("span");
+
+        createdBy.textContent =
+            formatFieldName(
+                note.created_by
+            );
+
+        const noteText =
+            document.createElement("span");
+
+        noteText.classList.add("note-text");
+
+        noteText.textContent = note.note;
+
+        row.appendChild(date);
+        row.appendChild(createdBy);
+        row.appendChild(noteText);
+
+        return row;
+    });
+}
+
+// REQUIRED FIELD INDICATORS
+function addRequiredFieldIndicators(form) {
+
+    const requiredFields =
+        form.querySelectorAll("[required]");
+
+    requiredFields.forEach(field => {
+
+        const label = [...form.querySelectorAll("label")]
+            .find(label => label.htmlFor === field.id);
+
+        if (!label) return;
+
+        // Prevent duplicate indicators.
+        if (label.querySelector(".required-indicator")) return;
+
+        const indicator =
+            document.createElement("span");
+
+        indicator.classList.add("required-indicator");
+        indicator.textContent = " *";
+
+        label.appendChild(indicator);
+    });
 }

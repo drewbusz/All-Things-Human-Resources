@@ -32,9 +32,9 @@ import {
 } from "../utils/requestRenderHelper.js"; 
 import { formatDateForDisplay } from "../utils/dateHelper.js";
 import { formatFieldName } from "../utils/textFormatHelper.js"; 
-
+import { validateFormFields, clearFieldValidation } from "../utils/formValidationHelper.js"; 
 // Load Page
-import { loadPage } from "../router.js";
+import { loadPage, navigateBack } from "../router.js";
 
 
 export async function loadAssignRequestPage(
@@ -60,6 +60,7 @@ export async function loadAssignRequestPage(
         const canManageConfidential = managerIds.has(
             Number(getCurrentEmployeeState().employeeId)
         );
+
         const additionalEmployees = employees.filter(employee =>
             !managerIds.has(Number(employee.employee_id))
         );
@@ -167,6 +168,16 @@ export async function loadAssignRequestPage(
                 additionalEmployees
             ); 
 
+
+        // Add visual indicators to required fields 
+        requestForm.querySelectorAll("[required]").forEach(field => {
+            const label = [...requestForm.querySelectorAll("label")].find(label => label.htmlFor === field.id); 
+
+            if (label) { 
+                label.classList.add("required-label"); 
+            }
+        });
+
         // request activity card
         const historyCard =
             document.createElement("div");
@@ -178,7 +189,7 @@ export async function loadAssignRequestPage(
 
                 <button
                     type="button"
-                    class="activity-tab active"
+                    class="activity-tab"
                     data-tab="history"
                 >
                     History
@@ -186,7 +197,7 @@ export async function loadAssignRequestPage(
 
                 <button
                     type="button"
-                    class="activity-tab"
+                    class="activity-tab active"
                     data-tab="notes"
                 >
                     Notes
@@ -205,6 +216,12 @@ export async function loadAssignRequestPage(
             historyCard
         );
 
+        // Use custom validation to identify all invalid fields 
+        requestForm.noValidate = true;
+
+        // Initialize automatic clearing of corrected fields 
+        clearFieldValidation(requestForm); 
+
         // Store original request field values for comparison
         const originalFieldValues =
             collectRequestFieldValues(requestForm);
@@ -215,10 +232,10 @@ export async function loadAssignRequestPage(
                 "#activity-content"
             );
 
-        // Display request history by default
-        loadRequestHistory(
+        // Display request Notes by default
+        loadRequestNotes(
             activityContent,
-            requestHistory
+            requestNotes
         );
 
         // Display confirmation after a successful patch operation.
@@ -237,16 +254,30 @@ export async function loadAssignRequestPage(
 
         confirmation = ''; 
 
-        // Return to the previous page.
+        // Return to the immediately preceding page.
         requestForm.querySelector("#back-button")
             .addEventListener("click", () => {
-                const previousPage =
-                    sessionStorage.getItem("requestReturnPage")
-                    || "unassigned-requests"; 
 
-                sessionStorage.removeItem("requestReturnPage"); 
+                // Navigate to the previous page in router history.
+                if (!navigateBack()) {
 
-                loadPage(previousPage);
+                    // Fallback if no navigation history exists.
+                    const previousPage =
+                        sessionStorage.getItem("requestReturnPage")
+                        || "unassigned-requests";
+
+                    if (previousPage === "request-intake") {
+
+                        const returnId =
+                            sessionStorage.getItem("requestReturnId") || requestId;
+
+                        loadPage(previousPage, Number(returnId));
+
+                    } else {
+
+                        loadPage(previousPage);
+                    }
+                }
             });
 
         // ==============================
@@ -261,7 +292,19 @@ export async function loadAssignRequestPage(
                 const noteMessage = activityContent.querySelector("#note-message");
 
                 if (!noteText) {
-                    noteMessage.textContent = "Enter a note before submitting.";
+
+                    const noteInput =
+                        activityContent.querySelector("#new-note");
+
+                    noteInput.classList.add("invalid");
+                    noteInput.setAttribute("aria-invalid", "true");
+
+                    noteMessage.className = "note-message error";
+                    noteMessage.textContent =
+                        "Please enter a note before submitting.";
+
+                    noteInput.focus();
+
                     return;
                 }
 
@@ -330,8 +373,22 @@ export async function loadAssignRequestPage(
             async event => {
                 event.preventDefault();
 
+                const invalidFields = validateFormFields(requestForm); 
+                
                 const message =
                     requestForm.querySelector("#assignment-message");
+
+                // Field Validation 
+                if (invalidFields.length > 0) { 
+                    message.textContent = "Please correct all highlighted fields before saving."; 
+
+                    message.classList.remove("success"); 
+                    message.classList.add("error"); 
+
+                    invalidFields[0].focus(); 
+
+                    return; 
+                }
 
                 const saveButton =
                     event.currentTarget.querySelector(

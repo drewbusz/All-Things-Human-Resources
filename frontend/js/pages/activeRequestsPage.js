@@ -12,9 +12,7 @@
 // ============================================================
 import { getActiveRequests } from "../api/requestApi.js";
 import { renderRequestRows } from "../utils/requestRenderHelper.js"; 
-import { formatDateForDisplay } from "../utils/dateHelper.js";
-import { formatFieldName } from "../utils/textFormatHelper.js";
-import { loadPage } from "../router.js";
+import { loadPage, navigateBack } from "../router.js";
 
 
 // ============================================================
@@ -36,9 +34,17 @@ export async function loadActiveRequests(
 
         // Create the page container and request list.
         const pipeline = document.createElement("div");
+        pipeline.classList.add("request-pipeline"); 
 
         pipeline.innerHTML = `
-            <h3>Active Requests</h3>
+            <button
+                type="button"
+                id="pipeline-back-button"
+                class="pipeline-back-button"
+            >
+                ← Back
+            </button>
+            <h3 class="pipeline-title">Active Requests</h3>
             <hr>
             <p>
                 Select a request to review its information
@@ -63,6 +69,13 @@ export async function loadActiveRequests(
 
         // Display the page.
         contentArea.replaceChildren(pipeline);
+
+        // Return to the previously accessed page. 
+        pipeline.querySelector("#pipeline-back-button").addEventListener("click", () => {
+            if (!navigateBack()) {
+                loadPage("authorized-home");
+            }
+        }); 
 
         // Display confirmation after successful reassignment 
         if (confirmation) { 

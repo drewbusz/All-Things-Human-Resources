@@ -7,7 +7,6 @@ import {
     getCurrentEmployeeState
 } from "../auth/authState.js";
 
-import { formatFieldName } from "../js/utils/textFormatHelper.js";
 
 
 // ==================================================

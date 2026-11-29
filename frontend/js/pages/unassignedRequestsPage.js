@@ -14,8 +14,7 @@
 
 import { getUnassignedRequests } from "../api/requestApi.js";
 import { renderRequestRows } from "../utils/requestRenderHelper.js"; 
-import { formatDateForDisplay } from "../utils/dateHelper.js";
-import { loadPage } from "../router.js";
+import { loadPage, navigateBack } from "../router.js";
 
 // ============================================================
 // LOAD UNASSIGNED REQUESTS
@@ -34,9 +33,17 @@ export async function loadUnassignedRequests(
 
         // Create the page container and request list.
         const pipeline = document.createElement("div");
+        pipeline.classList.add("request-pipeline"); 
 
         pipeline.innerHTML = `
-            <h3>Unassigned Requests</h3>
+            <button
+                type="button"
+                id="pipeline-back-button"
+                class="pipeline-back-button"
+            >
+                ← Back
+            </button>
+            <h3 class="pipeline-title">Unassigned Requests</h3>
             <hr>
             <p>Select a request to assign it to an HR staff member.</p>
             <div class="request-filters">
@@ -55,7 +62,16 @@ export async function loadUnassignedRequests(
             <div id="unassigned-request-list"></div>
         `;
 
+        // Render pipeline
         contentArea.replaceChildren(pipeline);
+
+        // Return to the previously accessed page. 
+        pipeline.querySelector("#pipeline-back-button").addEventListener("click", () => {
+            if (!navigateBack()) {
+                loadPage("authorized-home");
+            }
+        }); 
+
 
         // Display confirmation after a successful assignment.
         if (confirmation) {
@@ -119,6 +135,7 @@ export async function loadUnassignedRequests(
             const requestId = card.dataset.requestId;
 
             sessionStorage.setItem("requestReturnPage", "unassigned-requests");
+            sessionStorage.setItem("requestReturnId", requestId); 
             loadPage("assign-request", requestId);
         });
 

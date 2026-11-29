@@ -112,6 +112,7 @@ export async function loadDefaultLandingPage() {
 
         const pageHeading =
             document.createElement("h3");
+        pageHeading.classList.add("landing-title"); 
 
         pageHeading.textContent =
             "Available Workspaces";

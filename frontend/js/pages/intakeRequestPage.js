@@ -29,7 +29,8 @@ import {
 import { getAssignableEmployees } from "../api/employeeApi.js";
 import { formatDateForDisplay } from "../utils/dateHelper.js";
 import { formatFieldName } from "../utils/textFormatHelper.js";
-import { loadPage } from "../router.js";
+import { loadPage, navigateBack } from "../router.js";
+import { validateFormFields, clearFieldValidation } from "../utils/formValidationHelper.js"; 
 
 
 export async function loadIntakeRequestPage(
@@ -128,6 +129,12 @@ export async function loadIntakeRequestPage(
                 fieldValues
             );
 
+        // Use custom validation to identify all invalid fields 
+        requestForm.noValidate = true; 
+
+        // Initialize automatic clearing of corrected fields 
+        clearFieldValidation(requestForm); 
+
         // Store original request field values for comparison
         const originalFieldValues =
             collectRequestFieldValues(requestForm);
@@ -179,7 +186,7 @@ export async function loadIntakeRequestPage(
         // Display request Notes by default
         loadRequestNotes(
             activityContent,
-            requestHistory
+            requestNotes
         );
 
         requestForm
@@ -198,9 +205,18 @@ export async function loadIntakeRequestPage(
                 const noteMessage = activityContent.querySelector("#note-message");
 
                 if (!noteText) {
-                    noteMessage.textContent = "Enter a note before submitting.";
-                    noteMessage.classList.remove("success"); 
-                    noteMessage.classList.add("error"); 
+                    const noteInput =
+                        activityContent.querySelector("#new-note");
+
+                    noteInput.classList.add("invalid");
+                    noteInput.setAttribute("aria-invalid", "true");
+
+                    noteMessage.className = "note-message error";
+                    noteMessage.textContent =
+                        "Please enter a note before submitting.";
+
+                    noteInput.focus();
+
                     return;
                 }
 
@@ -269,23 +285,38 @@ export async function loadIntakeRequestPage(
         });
 
         
-        // Return to the previous page.
+        // Return to the immediately preceding page.
         requestForm.querySelector("#back-button")
             .addEventListener("click", () => {
-                const previousPage =
-                    sessionStorage.getItem("requestReturnPage")
-                    || "pending-requests";
 
-                sessionStorage.removeItem("requestReturnPage");
+                // Navigate to the previous page in router history.
+                if (!navigateBack()) {
 
-                loadPage(previousPage);
+                    // Fallback if no navigation history exists.
+                    loadPage("new-requests");
+                }
             });
 
         // Submit assignment values through the existing backend.
         requestForm.addEventListener("submit", async (event) => { 
             event.preventDefault(); 
 
-        const message = requestForm.querySelector("#intake-message");
+            const invalidFields = validateFormFields(requestForm);
+
+            const message =
+                requestForm.querySelector("#intake-message");
+
+            // Field Validation 
+            if (invalidFields.length > 0) {
+                message.textContent = "Please correct all highlighted fields before saving.";
+
+                message.classList.remove("success");
+                message.classList.add("error");
+
+                invalidFields[0].focus();
+
+                return;
+            }
 
         // Collect current request field values
         const currentFieldValues =
@@ -325,20 +356,40 @@ export async function loadIntakeRequestPage(
                 requestFieldsSaved = true; 
             }
 
-            // Submit intake review through the backend API 
-            await reviewIntakeRequest( 
-                requestId,
-                updateData
-            ); 
+            // Track whether intake was already completed 
+            let intakeAlreadyCompleted = false; 
 
-            // Create confirmation for the desination page. 
+            try { 
+                // Submit intake review through the backend API 
+                await reviewIntakeRequest(
+                    requestId,
+                    updateData
+                ); 
+            } catch (error) { 
+                // Allow the user to proceed to assignment if intake
+                // has already been completed 
+                if ( 
+                    selectedAction === "save-assign" && 
+                    error.message === "This request has already completed intake review."
+                ) { 
+                    intakeAlreadyCompleted = true; 
+                } else { 
+                    throw error; 
+                }
+            }
+
+            // Create confirmation for the destination page.
             const confirmation = {
                 requestId: requestId,
-                message: `Intake completed successfully for Request #${requestId}.`
-            }; 
+                message: intakeAlreadyCompleted
+                    ? `Intake was already completed for Request #${requestId}. Proceeding to assignment.`
+                    : `Intake completed successfully for Request #${requestId}.`
+            };
 
             // Navigate to the appropriate destination
             if (selectedAction === "save-assign") {
+
+                sessionStorage.setItem("requestReturnId", requestId); 
 
                 loadPage(
                     "assign-request",

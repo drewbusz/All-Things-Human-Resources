@@ -6,9 +6,7 @@
 
 import { getPendingRequests } from "../api/requestApi.js";
 import { renderRequestRows } from "../utils/requestRenderHelper.js";
-import { loadPage } from "../router.js";
-import { formatDateForDisplay } from "../utils/dateHelper.js";
-import { formatFieldName } from "../utils/textFormatHelper.js";
+import { loadPage, navigateBack } from "../router.js";
 
 
 // ============================================================
@@ -30,9 +28,17 @@ export async function loadPendingRequests(
 
         // Create the page container and request list.
         const pipeline = document.createElement("div");
+        pipeline.classList.add("request-pipeline"); 
 
         pipeline.innerHTML = `
-            <h3>Pending Requests</h3>
+            <button
+                type="button"
+                id="pipeline-back-button"
+                class="pipeline-back-button"
+            >
+                ← Back
+            </button>
+            <h3 class="pipeline-title">Pending Requests</h3>
             <hr>
             <p>
                 Select a request to complete the intake process.
@@ -56,6 +62,13 @@ export async function loadPendingRequests(
 
         // Display the page.
         contentArea.replaceChildren(pipeline);
+
+        // Return to the previously accessed page. 
+        pipeline.querySelector("#pipeline-back-button").addEventListener("click", () => {
+            if (!navigateBack()) {
+                loadPage("authorized-home");
+            }
+        }); 
 
         // Display confirmation after a successful patch operation.
         if (confirmation) {
@@ -121,6 +134,8 @@ export async function loadPendingRequests(
             const requestId = card.dataset.requestId;
 
             sessionStorage.setItem("requestReturnPage", "new-requests");
+            sessionStorage.setItem("requestReturnId", requestId); 
+
             loadPage("request-intake", requestId);
         });
 

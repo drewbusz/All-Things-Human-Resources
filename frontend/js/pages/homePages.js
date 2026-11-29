@@ -3,7 +3,237 @@
 // Home pages
 // ===================================================
 import { loadPage } from "../router.js";
+import { getCurrentEmployeeState, getAvailableWorkspaces, isAuthenticated } from "../../auth/authState.js";
+import { formatFieldName } from "../utils/textFormatHelper.js";
 
+// General Workspace Selector Landing Page
+export async function loadDefaultLandingPage() {
+
+    const contentArea =
+        document.getElementById("contentArea");
+
+    try {
+
+        // Retrieve workspaces available to the authenticated user.
+        const availableWorkspaces =
+            getAvailableWorkspaces();
+
+        // Define available workspace destinations and descriptions.
+        const workspaceOptions = {
+            employee: {
+                title: "Employee Workspace",
+                description:
+                    "Submit new HR requests and review your existing requests.",
+                page: "employee-home"
+            },
+
+            processing: {
+                title: "HR Processing Workspace",
+                description:
+                    "Review and process HR requests assigned to you.",
+                page: "processing-home"
+            },
+
+            authorized_staff: {
+                title: "Authorized Staff Workspace",
+                description:
+                    "Review incoming requests, complete intake, and manage HR requests.",
+                page: "authorized-home"
+            },
+
+            manager: {
+                title: "Management Workspace",
+                description:
+                    "Review pending approval requests and access team information.",
+                page: "manager-home"
+            }
+        };
+
+        // Filter available workspaces.
+        const authorizedWorkspaces =
+            availableWorkspaces
+                .filter(workspace => workspaceOptions[workspace])
+                .map(workspace => ({
+                    ...workspaceOptions[workspace],
+                    workspace
+                }));
+
+        // Retrieve logged-in employee information.
+        const employee =
+            await getCurrentEmployeeState();
+
+        const employeeName =
+            `${employee.firstName} ${employee.lastName}`;
+
+        // ==================================================
+        // CREATE WELCOME CARD
+        // ==================================================
+
+        const welcomeCard =
+            document.createElement("div");
+
+        welcomeCard.classList.add("landing-welcome-card");
+
+        const welcomeHeader = document.createElement("div"); 
+        welcomeHeader.classList.add("welcome-header"); 
+
+        const welcomeTitle =
+            document.createElement("h2");
+
+        welcomeTitle.textContent =
+            `Welcome, ${formatFieldName(employeeName)}!`;
+
+        // Employee details container.
+        const employeeTitle = document.createElement("span");
+
+        employeeTitle.textContent = formatFieldName(employee.title);
+
+        // Landing page instruction.
+        const instruction =
+            document.createElement("p");
+
+        instruction.textContent =
+            "Select an available workspace below to continue.";
+
+        welcomeHeader.append(welcomeTitle, employeeTitle); 
+        welcomeCard.append(
+            welcomeHeader,
+            instruction
+        );
+
+        // ==================================================
+        // CREATE LANDING PAGE
+        // ==================================================
+
+        const welcomePage =
+            document.createElement("div");
+
+        welcomePage.classList.add("home-page");
+
+        const pageHeading =
+            document.createElement("h3");
+
+        pageHeading.textContent =
+            "Available Workspaces";
+
+        const workspaceCards =
+            document.createElement("div");
+
+        workspaceCards.classList.add("home-page-cards");
+
+        // Create a card for each authorized workspace.
+        authorizedWorkspaces.forEach(workspace => {
+
+            const card =
+                document.createElement("div");
+
+            card.classList.add("home-page-card");
+
+            card.dataset.page =
+                workspace.page;
+
+            card.setAttribute("role", "button");
+            card.setAttribute("tabindex", "0");
+
+            const title =
+                document.createElement("h3");
+
+            title.textContent =
+                workspace.title;
+
+            const description =
+                document.createElement("p");
+
+            description.textContent =
+                workspace.description;
+
+            const link =
+                document.createElement("span");
+
+            link.classList.add("card-link");
+
+            link.textContent =
+                "Open Workspace →";
+
+            card.append(
+                title,
+                description,
+                link
+            );
+
+            workspaceCards.appendChild(card);
+
+        });
+
+        // Assemble the landing page.
+        welcomePage.append(
+            welcomeCard,
+            pageHeading,
+            workspaceCards
+        );
+
+        // Display the landing page.
+        contentArea.replaceChildren(welcomePage);
+
+        // ==================================
+        // WORKSPACE NAVIGATION
+        // ==================================
+
+        // Navigate to the selected workspace.
+        function selectWorkspace(card) {
+
+            if (!card) return;
+
+            const destination =
+                card.dataset.page;
+
+            if (destination) {
+                loadPage(destination);
+            }
+        }
+
+        // Mouse navigation.
+        workspaceCards.addEventListener("click", event => {
+
+            const selectedCard =
+                event.target.closest(".home-page-card");
+
+            selectWorkspace(selectedCard);
+
+        });
+
+        // Keyboard navigation.
+        workspaceCards.addEventListener("keydown", event => {
+
+            if (
+                event.key !== "Enter" &&
+                event.key !== " "
+            ) {
+                return;
+            }
+
+            const selectedCard =
+                event.target.closest(".home-page-card");
+
+            if (!selectedCard) return;
+
+            event.preventDefault();
+
+            selectWorkspace(selectedCard);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load the default Landing Page:",
+            error
+        );
+
+        contentArea.textContent =
+            `Unable to load the Landing Page: ${error.message || "An unexpected error occurred."}`;
+    }
+}
 // Processing Home Page
 export async function loadProcessingHomePage(
 ) {

@@ -12,6 +12,7 @@ import { getCurrentEmployeeState, getAvailableWorkspaces, isAuthenticated } from
 
 // importing specific pages
 import {
+    loadDefaultLandingPage,
     loadProcessingHomePage,
     loadAuthorizedHomePage,
     loadEmployeeHomePage,
@@ -124,20 +125,21 @@ export function loadPage(
         return;
     }
 
-    // Retrieve the authenticated employee
-    const employee =
-        getCurrentEmployeeState();
-
     // Retrieve available workspaces
     const availableWorkspaces =
         getAvailableWorkspaces();
+
+    // Bypass workspace requirement for default landing page 
+    const isLandingPage = page === "default-landing"; 
 
     // Verify workspace access
     const requiredWorkspace =
         pageWorkspaces[page];
 
     if (
-        !requiredWorkspace || !availableWorkspaces.includes(requiredWorkspace)
+        !isLandingPage && (
+            !requiredWorkspace || !availableWorkspaces.includes(requiredWorkspace)
+        ) 
     ) {
         showAccessDenied();
         return;
@@ -145,10 +147,20 @@ export function loadPage(
     // Prepare page content
     contentArea.innerHTML = "";
 
-    // Load navigation for the selected workspace
-    loadNavigation(requiredWorkspace);
+    // Load navigation for the Landing Page or selected workspace. 
+    loadNavigation(
+        isLandingPage
+            ? "default-landing"
+            : requiredWorkspace
+    ); 
 
     switch (page) {
+        //=============================
+        // DEFAULT LANDING PAGE FOR ALL USERS
+        // ==============================
+        case "default-landing":
+            loadDefaultLandingPage();
+            break; 
         // ==================================
         // HR PROCESSING PAGES
         // ==================================
@@ -233,13 +245,6 @@ export function loadPage(
             loadViewRequestPage(requestId);
             break;
 
-        case "employee-history":
-            showPagePlaceholder(
-                "Employee History",
-                "Review available employee history information."
-            );
-
-            break;
         // UC-1: Employee submits a new HR request
         case "submit-request":
             loadSubmitRequestPage();

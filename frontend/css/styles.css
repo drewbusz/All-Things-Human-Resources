@@ -158,7 +158,15 @@ body {
     margin: 5px;
 }
 
-
+/* Navigation Menu Heading */
+.menu-heading {
+    padding: 10px 16px;
+    color: #aebdcd;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
 /* HAMBURGER MENU */
 
 .hamburger-menu {
@@ -473,51 +481,76 @@ form>div {
 }
 
 
-/* Add Note Formatting */
 .add-note {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 15px;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     width: 100%;
     margin-top: 20px;
 }
 
-.add-note label {
-    grid-column: 1;
-    grid-row: 1;
-    font-weight: 600;
-    color: #5b6570;
-}
+    .add-note label {
+        font-weight: 600;
+        color: #5b6570;
+    }
 
-.add-note textarea {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    min-width: 0;
-    min-height: 80px;
-    box-sizing: border-box;
-    resize: vertical;
-}
+    .add-note textarea {
+        width: 100%;
+        min-width: 0;
+        min-height: 80px;
+        box-sizing: border-box;
+        resize: vertical;
+    }
 
-.add-note-button {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background: #f5f5f5;
-    color: #243447;
-    font-size: 0.85rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-}
+    /* Note Actions */
+    .add-note .note-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+    }
 
-.add-note-button:hover {
-    background: #e6ebf0;
-}
+    /* Note Feedback */
+    .add-note .note-message {
+        flex: 1;
+        margin: 0;
+        padding: 0;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+        .add-note .note-message:empty {
+            display: none;
+        }
+
+        .add-note .note-message.success {
+            color: #205b38;
+        }
+
+        .add-note .note-message.error {
+            color: #c62828;
+        }
+
+    /* Add Note Button */
+    .add-note .add-note-button {
+        flex-shrink: 0;
+        margin-left: auto;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background: #f5f5f5;
+        color: #243447;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .add-note .add-note-button:hover {
+            background: #e6ebf0;
+        }
 
 /* Activity Tab & Header */
 /* Activity Tabs */
@@ -631,7 +664,7 @@ form>div {
     transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.assigned-item-card:hover {
+.item-card:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     transform: translateY(-2px);
 }
@@ -775,6 +808,41 @@ form>div {
     color: #c62828;
 }
 
+/* Add Note Actions */
+.note-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+/* Note Feedback Message */
+.note-message {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+
+    /* Successful Note Submission */
+    .note-message.success {
+        color: #205b38;
+    }
+
+    /* Failed Note Submission */
+    .note-message.error {
+        color: #c62828;
+    }
+
+/* Add Note Button */
+.add-note-button {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
 /* Hide empty feedback containers throughout the application */
 .feedback:empty {
     display: none;
@@ -833,7 +901,62 @@ form>div {
     color: #245b8f;
     font-weight: 600;
 }
+/* ==========================================
+   LANDING PAGE WELCOME CARD
+   ========================================== */
 
+.landing-welcome-card {
+    background-color: #ffffff;
+    border: 1px solid #d9dee3;
+    border-left: 4px solid #243447;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 28px;
+}
+
+    .landing-welcome-card h2 {
+        display: block;
+        margin: 0 0 10px;
+        color: #243447;
+        font-size: 22px;
+    }
+
+.employee-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 16px;
+    color: #596775;
+    font-size: 14px;
+}
+
+.landing-welcome-card p {
+    margin: 0;
+    color: #596775;
+    font-size: 14px;
+}
+.welcome-header {
+    display: flex;
+    margin-bottom: 10px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+    .welcome-header h2 {
+        margin: 0;
+        color: #243447;
+        font-size: 22px;
+    }
+
+.employee-title {
+    margin-left: auto;
+    color: #596775;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+}
 /* =================
    RESPONSIVE LAYOUT
    ================= */

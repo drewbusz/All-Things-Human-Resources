@@ -265,7 +265,7 @@ export function renderAuthorizedRequestProcessingForm(
         request.priority_level ?? "";
 
     // Populate existing completion date
-    requestForm.querySelector("#assignment-completion").value =formatDateForInput(request.expected_completion) ?? "";
+    requestForm.querySelector("#assignment-completion").value = formatDateForInput(request.expected_completion) ?? "";
 
     return requestForm;
 }
@@ -423,24 +423,16 @@ export function loadRequestNotes(
     addNote.classList.add("add-note");
 
     addNote.innerHTML = `
-            <label for="new-note">
-                Add New Note
-            </label>
-            <button
-                type="button"
-                id="add-note-button"
-                class="add-note-button"
-             >
-                Add Note
-            </button>
-            <p id="note-message"></p>
-            <textarea
-                id="new-note"
-                name="new-note"
-                rows="4"
-                placeHolder="Enter a note..."
-            ></textarea>
-            `;
+        <label for="new-note">Add New Note</label>
+
+        <textarea id="new-note" name="new-note" rows="4" placeholder="Enter a note..."></textarea>
+
+        <div class="note-actions">
+            <p id="note-message" class="note-message" aria-live="polite"></p>
+
+            <button type="button" id="add-note-button" class="add-note-button">Add Note</button>
+        </div>
+        `;
 
     const header = document.createElement("div");
     header.classList.add("note-header");
@@ -475,9 +467,6 @@ export function loadRequestNotes(
         header,
         notesList
     );
-
-
-
 }
 
 // REQUEST ROWS

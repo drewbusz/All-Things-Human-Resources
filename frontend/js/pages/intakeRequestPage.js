@@ -144,7 +144,7 @@ export async function loadIntakeRequestPage(
 
                 <button
                     type="button"
-                    class="activity-tab active"
+                    class="activity-tab"
                     data-tab="history"
                 >
                     History
@@ -152,7 +152,7 @@ export async function loadIntakeRequestPage(
 
                 <button
                     type="button"
-                    class="activity-tab"
+                    class="activity-tab active"
                     data-tab="notes"
                 >
                     Notes
@@ -176,8 +176,8 @@ export async function loadIntakeRequestPage(
                 "#activity-content"
             );
 
-        // Display request history by default
-        loadRequestHistory(
+        // Display request Notes by default
+        loadRequestNotes(
             activityContent,
             requestHistory
         );
@@ -199,6 +199,8 @@ export async function loadIntakeRequestPage(
 
                 if (!noteText) {
                     noteMessage.textContent = "Enter a note before submitting.";
+                    noteMessage.classList.remove("success"); 
+                    noteMessage.classList.add("error"); 
                     return;
                 }
 
@@ -213,10 +215,15 @@ export async function loadIntakeRequestPage(
 
                     loadRequestNotes(activityContent, updatedNotes);
 
-                    activityContent.querySelector("#note-message").textContent =
-                        "Note added successfully.";
+                    const newMessage = activityContent.querySelector("#note-message"); 
+
+                    newMessage.textContent = "Note added successfully.";
+                    newMessage.classList.add("success"); 
+
                 } catch (error) {
                     const message = activityContent.querySelector("#note-message");
+                    message.classList.remove("success"); 
+                    message.classList.add("error"); 
 
                     if (message) {
                         message.textContent =

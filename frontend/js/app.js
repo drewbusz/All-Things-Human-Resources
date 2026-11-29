@@ -4,7 +4,7 @@
 import { loadPage } from "./router.js";
 import { getCurrentEmployee, logout } from "./api/authApi.js";
 import { loadLoginPage } from "./pages/loginPage.js";
-import { setAuthState, clearAuthState, getAvailableWorkspaces } from "../auth/authState.js";
+import { setAuthState, clearAuthState } from "../auth/authState.js";
 
 // ============================================================
 // SIGN OUT CONFIRMATION
@@ -54,9 +54,8 @@ function initializeNavigation() {
     const menuToggle = document.getElementById("menu-toggle");
     menuToggle.hidden = false;
     const hamburgerMenu = document.getElementById("hamburger-menu");
-    const workspaceSelect = document.getElementById("workspace-select");
-    const workspaceControl =
-        document.querySelector(".workspace-control");
+    
+
     // --------------------------------------------------
     // Add an event listener to toggle the hamburger menu
     // --------------------------------------------------
@@ -111,57 +110,54 @@ function initializeNavigation() {
         manager: "manager-home"
     };
 
-    const workspaceLabels = {
-        processing: "HR Processing Workspace",
-        authorized_staff: "Authorized Staff Workspace",
-        employee: "Employee Workspace",
-        manager: "Manager Workspace"
-    };
+    // const workspaceLabels = {
+    //     processing: "HR Processing Workspace",
+    //     authorized_staff: "Authorized Staff Workspace",
+    //     employee: "Employee Workspace",
+    //     manager: "Manager Workspace"
+    // };
 
     // Retrieve workspaces authorized by the backend
-    const availableWorkspaces = getAvailableWorkspaces();
-
-    // Clear existing workspace options 
-    workspaceSelect.replaceChildren();
+    // const availableWorkspaces = getAvailableWorkspaces();
 
     // Populate selector using available workspaces 
-    availableWorkspaces.forEach(workspace => {
+    // availableWorkspaces.forEach(workspace => {
 
-        const option = document.createElement("option");
-        option.value = workspace;
-        option.textContent =
-            workspaceLabels[workspace] || workspace;
-        workspaceSelect.appendChild(option);
-    });
+    //     const option = document.createElement("option");
+    //     option.value = workspace;
+    //     option.textContent =
+    //         workspaceLabels[workspace] || workspace;
+    //     workspaceSelect.appendChild(option);
+    // });
 
     // Set the default workspace
     // everyone has access to the Employee workspace. 
-    const defaultWorkspace =
-        availableWorkspaces.includes("employee")
-            ? "employee"
-            : availableWorkspaces[0];
+    // const defaultWorkspace =
+    //     availableWorkspaces.includes("employee")
+    //         ? "employee"
+    //         : availableWorkspaces[0];
 
-    if (defaultWorkspace) {
-        workspaceSelect.value = defaultWorkspace;
-    }
+    // if (defaultWorkspace) {
+    //     workspaceSelect.value = defaultWorkspace;
+    // }
 
     // Display workspace selector after authentication 
-    workspaceControl.hidden = false;
+    // workspaceControl.hidden = false;
 
-    workspaceSelect.addEventListener("change", () => {
-        const selectedWorkspace = workspaceSelect.value;
-        const homePage = workspaceHomePages[selectedWorkspace];
+    // workspaceSelect.addEventListener("change", () => {
+    //     const selectedWorkspace = workspaceSelect.value;
+    //     const homePage = workspaceHomePages[selectedWorkspace];
 
-        if (!homePage) {
-            return;
-        }
+    //     if (!homePage) {
+    //         return;
+    //     }
 
-        loadPage(homePage);
+    //     loadPage(homePage);
 
-        // Close the hamburger menu when switching workspaces.
-        hamburgerMenu.classList.remove("active");
-        menuToggle.setAttribute("aria-expanded", "false");
-    });
+    //     Close the hamburger menu when switching workspaces.
+    //     hamburgerMenu.classList.remove("active");
+    //     menuToggle.setAttribute("aria-expanded", "false");
+    // });
 }
 
 async function initializeApp() {
@@ -176,7 +172,7 @@ async function initializeApp() {
         initializeNavigation();
 
         //Load initial workspace 
-        loadPage("employee-home");
+        loadPage("default-landing");
     } catch (error) {
 
         clearAuthState();

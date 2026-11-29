@@ -9,7 +9,32 @@ import {
 
 import { formatFieldName } from "../js/utils/textFormatHelper.js";
 
-const workspaces = getAvailableWorkspaces();
+
+// ==================================================
+// WORKSPACE CONFIGURATION
+// ==================================================
+
+const workspaceNavigation = {
+    employee: {
+        label: "Employee Workspace",
+        page: "employee-home"
+    },
+
+    processing: {
+        label: "HR Processing Workspace",
+        page: "processing-home"
+    },
+
+    authorized_staff: {
+        label: "Authorized Staff Workspace",
+        page: "authorized-home"
+    },
+
+    manager: {
+        label: "Management Workspace",
+        page: "manager-home"
+    }
+};
 
 
 const navigation = {
@@ -20,10 +45,6 @@ const navigation = {
                 page: "employee-home",
                 label: "Employee Portal"
             },
-           /* {
-                page: "employee-history",
-                label: "Employee History"
-            }, */
             {
                 page: "my-requests",
                 label: "My Requests"
@@ -98,15 +119,16 @@ const navigation = {
         ]
     },
 };
+
 // Function for dynamically loading page title and navigation links based on user type
 export async function loadNavigation(section) {
-    const config = navigation[section];
 
-    if (!config) {
-        console.error(`Navigation configuration not found: ${section}`);
-        return;
-    }
-    const employee = getCurrentEmployeeState();
+    // Retrieve currently available workspaces.
+    const availableWorkspaces =
+        getAvailableWorkspaces();
+
+    const employee =
+        getCurrentEmployeeState();
 
     const headerTitle =
         document.getElementById("page-title");
@@ -117,53 +139,170 @@ export async function loadNavigation(section) {
     const identityBanner =
         document.getElementById("workspace-identity");
 
-    if (identityBanner) {
-        identityBanner.innerHTML = `
-            <div class="workspace-identity-content">
-                <span id="welcome-message"></span>
-                <span id="employee-identity">Riley Davis · Employee ID 7</span>
-            </div>
-        `;
 
-        const welcomeMessage = identityBanner.querySelector("#welcome-message");
+    // ==================================================
+    // LANDING PAGE NAVIGATION
+    // ==================================================
 
-        const employeeIdentity = identityBanner.querySelector("#employee-identity");
+    if (section === "default-landing") {
 
-        welcomeMessage.textContent = `Welcome, ${formatFieldName(employee.firstName)}!`;
-        employeeIdentity.textContent =
-            `${formatFieldName(employee.firstName)} ${formatFieldName(employee.lastName)} · Employee ID ${employee.employeeId}`;
+        headerTitle.textContent =
+            "All Things HR";
 
-        identityBanner.hidden = false;
-    } else {
-        identityBanner.hidden = true;
-        identityBanner.innerHTML = "";
+        // Hide the workspace identity banner on the Landing Page.
+        if (identityBanner) {
+            identityBanner.hidden = true;
+            identityBanner.replaceChildren();
+        }
+
+        // Create workspace navigation links.
+        const workspaceLinks =
+            availableWorkspaces
+                .filter(workspace => workspaceNavigation[workspace])
+                .map(workspace => {
+
+                    const option =
+                        workspaceNavigation[workspace];
+
+                    const button =
+                        document.createElement("button");
+
+                    button.type = "button";
+                    button.classList.add("menu-link");
+
+                    button.dataset.page =
+                        option.page;
+
+                    button.textContent =
+                        option.label;
+
+                    return button;
+                });
+
+        // Add workspace heading.
+        const workspaceHeading =
+            document.createElement("div");
+
+        workspaceHeading.classList.add("menu-heading");
+        workspaceHeading.textContent =
+            "Available Workspaces";
+
+        // Create menu divider.
+        const divider =
+            document.createElement("div");
+
+        divider.classList.add("menu-divider");
+
+        // Create Sign Out button.
+        const signOutButton =
+            document.createElement("button");
+
+        signOutButton.type = "button";
+        signOutButton.classList.add(
+            "menu-link",
+            "sign-out-link"
+        );
+
+        signOutButton.dataset.action =
+            "sign-out";
+
+        signOutButton.textContent =
+            "Sign Out";
+
+        hamburgerMenu.replaceChildren(
+            workspaceHeading,
+            ...workspaceLinks,
+            divider,
+            signOutButton
+        );
+
+        return;
     }
 
+    // ==================================================
+    // WORKSPACE NAVIGATION
+    // ==================================================
 
+    const config = navigation[section];
+
+    if (!config) {
+        console.error(
+            `Navigation configuration not found: ${section}`
+        );
+        return;
+    }
+
+    // Update application header.
     headerTitle.textContent = config.title;
-    const workspaceSelect = document.getElementById("workspace-select");
 
-    if (workspaceSelect) {
-        workspaceSelect.value = section;
-    }
+    // Create workspace page links.
+    const pageLinks = config.links.map(link => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.classList.add("menu-link");
+
+        button.dataset.page = link.page;
+        button.textContent = link.label;
+
+        return button;
+    });
+
+    // Create workspace heading.
+    const workspaceHeading = document.createElement("div");
+
+    workspaceHeading.classList.add("menu-heading");
+    workspaceHeading.textContent = "Available Workspaces";
+
+    // Create links to other authorized workspaces.
+    const workspaceLinks = availableWorkspaces
+        .filter(workspace => workspace !== section)
+        .filter(workspace => workspaceNavigation[workspace])
+        .map(workspace => {
+
+            const option = workspaceNavigation[workspace];
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.classList.add("menu-link");
+
+            button.dataset.page = option.page;
+            button.textContent = option.label;
+
+            return button;
+        });
+
+    // Create dividers.
+    const pageDivider = document.createElement("div");
+    pageDivider.classList.add("menu-divider");
+
+    const signOutDivider = document.createElement("div");
+    signOutDivider.classList.add("menu-divider");
+
+    // Create Sign Out button.
+    const signOutButton = document.createElement("button");
+
+    signOutButton.type = "button";
+    signOutButton.classList.add("menu-link", "sign-out-link");
+    signOutButton.dataset.action = "sign-out";
+    signOutButton.textContent = "Sign Out";
+
+    // Page heading 
+    const pageHeading = document.createElement("div"); 
+    pageHeading.classList.add("menu-heading"); 
+    pageHeading.textContent = "Workspace Pages"; 
 
 
-
-    hamburgerMenu.innerHTML = `
-    ${config.links.map(link => `
-        <button type="button" class="menu-link" data-page="${link.page}">
-            ${link.label}
-        </button>
-    `).join("")}
-
-    <div class="menu-divider"></div>
-
-    <button
-        type="button"
-        class="menu-link sign-out-link"
-        data-action="sign-out"
-    >
-        Sign Out
-    </button>
-`;
+    // Display all navigation options.
+    hamburgerMenu.replaceChildren(
+        pageHeading, 
+        ...pageLinks,
+        pageDivider,
+        workspaceHeading,
+        ...workspaceLinks,
+        signOutDivider,
+        signOutButton
+    );
 }

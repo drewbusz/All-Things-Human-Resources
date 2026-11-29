@@ -203,10 +203,9 @@ export async function loadIntakeRequestPage(
             if (addNoteButton) {
                 const noteText = activityContent.querySelector("#new-note")?.value.trim();
                 const noteMessage = activityContent.querySelector("#note-message");
-
+                const noteInput =
+                    activityContent.querySelector("#new-note");
                 if (!noteText) {
-                    const noteInput =
-                        activityContent.querySelector("#new-note");
 
                     noteInput.classList.add("invalid");
                     noteInput.setAttribute("aria-invalid", "true");
@@ -219,7 +218,9 @@ export async function loadIntakeRequestPage(
 
                     return;
                 }
-
+                // Clear previous validation and feedback. 
+                noteInput.classList.remove("invalid");
+                noteInput.removeAttribute("aria-invalid"); 
                 addNoteButton.disabled = true;
 
                 try {

@@ -18,7 +18,8 @@ import {
     getRequestNotesByRequestId, 
     getTypeFields, 
     getRequestFields, 
-    saveRequestFields
+    saveRequestFields, 
+    saveRequestNote
 } from "../api/requestApi.js";
 
 import { getAssignableEmployees, getEmployeesByAuthType } from "../api/employeeApi.js";
@@ -285,16 +286,18 @@ export async function loadAssignRequestPage(
         // ==============================
 
         historyCard.addEventListener("click", async event => {
+
             const addNoteButton = event.target.closest("#add-note-button");
 
             if (addNoteButton) {
+                const noteInput =
+                    activityContent.querySelector("#new-note");
+
                 const noteText = activityContent.querySelector("#new-note")?.value.trim();
+
                 const noteMessage = activityContent.querySelector("#note-message");
 
                 if (!noteText) {
-
-                    const noteInput =
-                        activityContent.querySelector("#new-note");
 
                     noteInput.classList.add("invalid");
                     noteInput.setAttribute("aria-invalid", "true");
@@ -308,6 +311,10 @@ export async function loadAssignRequestPage(
                     return;
                 }
 
+                // Clear previous validation and feedback. 
+                noteInput.classList.remove("invalid"); 
+                noteInput.removeAttribute("aria-invalid"); 
+
                 addNoteButton.disabled = true;
 
                 try {
@@ -319,8 +326,11 @@ export async function loadAssignRequestPage(
 
                     loadRequestNotes(activityContent, updatedNotes);
 
-                    activityContent.querySelector("#note-message").textContent =
-                        "Note added successfully.";
+                    const newMessage = activityContent.querySelector("#note-message");
+
+                    newMessage.textContent = "Note added successfully.";
+                    newMessage.classList.add("success"); 
+
                 } catch (error) {
                     const message = activityContent.querySelector("#note-message");
 

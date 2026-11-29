@@ -151,7 +151,7 @@ export function renderAuthorizedRequestProcessingForm(
             </div>
 
             <div class="form-field" id="additional-access-section" hidden>
-                <label>Additional Authorized HR Users (read only)</label>
+                <label>Additional HR Users with Read-Only Access</label>
                 <div id="additional-access-users"></div>
                 <small>The assigned processor gets access automatically.</small>
             </div>
@@ -174,7 +174,7 @@ export function renderAuthorizedRequestProcessingForm(
             </div>
 
             <div class="form-actions">
-                <button type="back" id="back-button">
+                <button type="button" id="back-button">
                     Back
                 </button>
                 <p id="assignment-message" class="feedback" role="status"></p>
@@ -201,6 +201,8 @@ export function renderAuthorizedRequestProcessingForm(
             const input = document.createElement("input");
             input.type = "checkbox";
             input.className = "additional-authorized-user";
+            input.style.width = "auto";
+            input.style.padding = "0";
             input.value = employee.employee_id;
             input.checked = selected.has(Number(employee.employee_id));
             label.append(input, ` ${employee.first_name} ${employee.last_name}`);

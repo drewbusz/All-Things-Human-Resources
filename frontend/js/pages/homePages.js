@@ -315,18 +315,18 @@ export async function loadAuthorizedHomePage(
                     data-page="new-requests">
                     <h3>New Requests</h3>
                     <p>
-                        Review active requests awaiting intake and processing.
+                        Review new requests awaiting intake.
                     </p>
 
                     <span class="card-link">
-                        View Pending Requests →
+                        View New Requests →
                     </span>
                 </div>
                 <div class="home-page-card"
                     data-page="unassigned-requests">
                     <h3>Unassigned Requests</h3>
                     <p>
-                        Review active requests awaiting intake and processing.
+                        Review requests ready to be assigned to HR staff.
                     </p>
 
                     <span class="card-link">

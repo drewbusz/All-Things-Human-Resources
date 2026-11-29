@@ -134,7 +134,7 @@ export async function loadAssignRequestPage(
         const cardTitle = 
             previousPage === "active-requests"
                 ? "Viewing Active Request # " + requestId
-                : "Assign & Priotize Request # " + requestId; 
+                : "Assign & Prioritize Request # " + requestId; 
 
         staticCard.querySelector("#card-title").textContent = cardTitle; 
 

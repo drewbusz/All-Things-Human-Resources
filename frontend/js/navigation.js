@@ -7,6 +7,7 @@ import {
     getCurrentEmployeeState
 } from "../auth/authState.js";
 
+import { formatFieldName } from "./utils/textFormatHelper.js";
 
 
 // ==================================================
@@ -140,6 +141,47 @@ export async function loadNavigation(section) {
 
 
     // ==================================================
+    // WORKSPACE IDENTITY BANNER
+    // ==================================================
+
+    if (identityBanner) {
+
+        if (section === "default-landing") {
+
+            // Hide and clear the identity banner on the Landing Page.
+            identityBanner.hidden = true;
+            identityBanner.replaceChildren();
+
+        } else {
+
+            // Create the identity banner structure.
+            identityBanner.innerHTML = `
+            <div class="workspace-identity-content">
+                <span id="welcome-message"></span>
+                <span id="employee-identity"></span>
+            </div>
+        `;
+
+            const welcomeMessage =
+                identityBanner.querySelector("#welcome-message");
+
+            const employeeIdentity =
+                identityBanner.querySelector("#employee-identity");
+
+            // Populate the banner using the current employee state.
+            welcomeMessage.textContent =
+                `Welcome, ${formatFieldName(employee.firstName)}!`;
+
+            employeeIdentity.textContent =
+                `${formatFieldName(employee.firstName)} ${formatFieldName(employee.lastName)} · Employee ID ${employee.employeeId}`;
+
+            // Display the identity banner.
+            identityBanner.hidden = false;
+        }
+    }
+
+
+    // ==================================================
     // LANDING PAGE NAVIGATION
     // ==================================================
 
@@ -147,12 +189,6 @@ export async function loadNavigation(section) {
 
         headerTitle.textContent =
             "All Things HR";
-
-        // Hide the workspace identity banner on the Landing Page.
-        if (identityBanner) {
-            identityBanner.hidden = true;
-            identityBanner.replaceChildren();
-        }
 
         // Create workspace navigation links.
         const workspaceLinks =

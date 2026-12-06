@@ -17,10 +17,13 @@ async function getRequestById(requestId) {
     const sql = `
         SELECT
             rv.*,
-            requester.manager_id
+            requester.manager_id,
+            CONCAT(manager.first_name, ' ', manager.last_name) AS manager_name
         FROM request_view rv
         INNER JOIN employee requester
             ON requester.employee_id = rv.employee_id
+        LEFT JOIN employee manager
+            ON manager.employee_id = requester.manager_id
         WHERE rv.request_id = ?
         LIMIT 1
     `;

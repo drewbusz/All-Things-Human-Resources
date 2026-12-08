@@ -1,4 +1,5 @@
-// requestRender utility
+
+ // requestRender utility
 
 import {
     formatDateForInput,
@@ -10,11 +11,23 @@ import {
 } from "../utils/textFormatHelper.js";
 
 
+// D07: Enable keyboard selection of request cards.
+// Reuse the existing click navigation in each request page.
+if (typeof document !== "undefined") {
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        if (!event.target?.matches?.('.item-card[role="button"]')) return;
+
+        event.preventDefault();
+        event.target.click();
+    });
+}
+
 // PROCESS REQUEST FORM
 export function renderProcessRequestForm(
     request,
     workflowSteps,
-    typeFields, 
+    typeFields,
     fieldValues
 ) {
 
@@ -83,31 +96,31 @@ export function renderProcessRequestForm(
     addRequiredFieldIndicators(requestForm);
 
     // ---------------------------------------
-    // Safely populate the request information 
+    // Safely populate the request information
     // ---------------------------------------
-    // Request Heading 
-    requestForm.querySelector("#process-request-heading").textContent = `HR Request Processing | Request ID: ${request.request_id} | Current Owner: ${formatFieldName(request.assigned_to)}`; 
+    // Request Heading
+    requestForm.querySelector("#process-request-heading").textContent = `HR Request Processing | Request ID: ${request.request_id} | Current Owner: ${formatFieldName(request.assigned_to)}`;
 
     // Expected completion date
-    requestForm.querySelector("#expected-completion").value = formatDateForInput(request.expected_completion); 
+    requestForm.querySelector("#expected-completion").value = formatDateForInput(request.expected_completion);
 
-    // Request Summary 
+    // Request Summary
     requestForm.querySelector("#request-summary").value = request.brief_summary ?? "";
 
-    // Priority Level 
-    requestForm.querySelector("#request-priority").value = request.priority_level ?? ""; 
+    // Priority Level
+    requestForm.querySelector("#request-priority").value = request.priority_level ?? "";
 
     // Status Options
-    const statusSelect = requestForm.querySelector("#current-step-id"); 
+    const statusSelect = requestForm.querySelector("#current-step-id");
 
-    statusSelect.innerHTML = statusOptions; 
+    statusSelect.innerHTML = statusOptions;
 
-    // Append dynamically rendered request fields 
-    const requestFieldsContainer = requestForm.querySelector("#request-fields"); 
+    // Append dynamically rendered request fields
+    const requestFieldsContainer = requestForm.querySelector("#request-fields");
 
     fieldRows.forEach(row => {
         requestFieldsContainer.appendChild(row);
-    }); 
+    });
 
     return requestForm;
 }
@@ -121,8 +134,8 @@ export function renderAuthorizedRequestProcessingForm(
     canManageConfidential = false,
     additionalEmployees = []
 ) {
-    // Render request specific fields 
-    const fieldRows = renderFieldRows(typeFields, fieldValues); 
+    // Render request specific fields
+    const fieldRows = renderFieldRows(typeFields, fieldValues);
 
     const requestForm = document.createElement("form");
     requestForm.id = "assignment-form";
@@ -183,7 +196,7 @@ export function renderAuthorizedRequestProcessingForm(
         </div>
     `;
 
-    // Make all fields required 
+    // Make all fields required
     addRequiredFieldIndicators(requestForm);
 
     // Confidentiality selection
@@ -218,12 +231,12 @@ export function renderAuthorizedRequestProcessingForm(
         updateVisibility();
     }
 
-    // Populate field rows 
-    const requestFieldsContainer = requestForm.querySelector("#request-fields"); 
+    // Populate field rows
+    const requestFieldsContainer = requestForm.querySelector("#request-fields");
 
     fieldRows.forEach(row => {
         requestFieldsContainer.appendChild(row);
-    }); 
+    });
 
     // Populate assignable employees
     const employeeSelect =
@@ -274,16 +287,16 @@ export function renderAuthorizedRequestProcessingForm(
     return requestForm;
 }
 
-// REQUEST INTAKE FORM 
+// REQUEST INTAKE FORM
 export function renderRequestIntakeForm(
     request,
-    activeRequestTypes, 
+    activeRequestTypes,
     typeFields,
     fieldValues
 ) {
-    console.log(fieldValues.length); 
-    // Render request specific fields 
-    const fieldRows = renderFieldRows(typeFields, fieldValues); 
+    console.log(fieldValues.length);
+    // Render request specific fields
+    const fieldRows = renderFieldRows(typeFields, fieldValues);
 
     const requestForm = document.createElement("form");
     requestForm.id = "intake-form";
@@ -324,10 +337,10 @@ export function renderRequestIntakeForm(
     addRequiredFieldIndicators(requestForm);
 
     // Populate request fields
-    const requestFieldsContainer = requestForm.querySelector("#request-fields"); 
+    const requestFieldsContainer = requestForm.querySelector("#request-fields");
 
-    fieldRows.forEach(row => { 
-        requestFieldsContainer.appendChild(row); 
+    fieldRows.forEach(row => {
+        requestFieldsContainer.appendChild(row);
     })
 
     // Populate active request types
@@ -343,9 +356,9 @@ export function renderRequestIntakeForm(
         requestTypeSelect.appendChild(option);
         requestTypeSelect.disabled = true;
         requestForm.querySelector('button[type="submit"]').disabled = true;
-    } else { 
+    } else {
 
-        const fieldValsPresent = fieldValues.length > 0; 
+        const fieldValsPresent = fieldValues.length > 0;
 
         if (fieldValsPresent) {
             const option = document.createElement("option");
@@ -354,7 +367,7 @@ export function renderRequestIntakeForm(
             option.textContent = formatFieldName(request.request_type);
 
             requestTypeSelect.appendChild(option);
-            requestTypeSelect.value = String(request.request_type_id); 
+            requestTypeSelect.value = String(request.request_type_id);
         } else {
 
             // Populate available request types
@@ -482,6 +495,9 @@ export function renderRequestRows(requests) {
     <div class="item-card"
          id="assigned-item-${request.request_id}"
          data-request-id="${request.request_id}"
+         role="button"
+         tabindex="0"
+         aria-label="View Request #${request.request_id}"
     >
 
         <div class="assigned-item-content">
@@ -520,9 +536,9 @@ export function renderRequestRows(requests) {
 
         </div>
 
-        <button type="button" class="item-action">
+        <span class="item-action" aria-hidden="true">
             View Request →
-        </button>
+        </span>
 
     </div>
 `).join("");
@@ -531,9 +547,9 @@ export function renderRequestRows(requests) {
 
 }
 
-// SUBMIT NEW APPROVAL REQUEST FORM 
+// SUBMIT NEW APPROVAL REQUEST FORM
 export function renderApprovalRequestForm(
-    requestId, 
+    requestId,
     managerName
 ) {
 
@@ -554,8 +570,8 @@ export function renderApprovalRequestForm(
         <div class="form-field approval-summary-field">
             <label for="approval-summary">
                 Add a Request Summary
-            </label> 
-            <textarea 
+            </label>
+            <textarea
                 id="approval-summary"
                 name="summary"
                 rows="4"
@@ -573,12 +589,12 @@ export function renderApprovalRequestForm(
     </div>
     `;
 
-    form.querySelector("#manager-name").textContent = formatFieldName(managerName); 
+    form.querySelector("#manager-name").textContent = formatFieldName(managerName);
 
     return form;
 }
 
-// HR REVIEW APPROVAL FORM 
+// HR REVIEW APPROVAL FORM
 export function renderReviewApprovalForm(
     requestId,
     approval
@@ -678,7 +694,7 @@ export function renderReviewApprovalForm(
     return form;
 }
 
-// MANAGER APPROVAL PROCESSING FORM 
+// MANAGER APPROVAL PROCESSING FORM
 export function renderManagerApprovalForm(
     requestId,
     requestFields,
@@ -985,6 +1001,7 @@ function renderNoteRows(requestNotes) {
     return requestNotes.map(note => {
 
         const row = document.createElement("div");
+
         row.classList.add("note-item");
 
         const date = document.createElement("span");

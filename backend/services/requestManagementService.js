@@ -171,12 +171,8 @@ async function manageRequest(requestId, employeeId, data) {
     }
 
     if ("priority_level" in updates) {
-        if (updates.priority_level === "") {
-            updates.priority_level = null;
-        }
-
         if (
-            ![null, "low", "medium", "high"].includes(
+            !["low", "medium", "high"].includes(
                 updates.priority_level
             )
         ) {
@@ -188,14 +184,7 @@ async function manageRequest(requestId, employeeId, data) {
     }
 
     if ("expected_completion" in updates) {
-        if (updates.expected_completion === "") {
-            updates.expected_completion = null;
-        }
-
-        if (
-            updates.expected_completion !== null &&
-            !validDate(updates.expected_completion)
-        ) {
+        if (!validDate(updates.expected_completion)) {
             throw serviceError(
                 "Enter a valid date in YYYY-MM-DD format.",
                 "INVALID_DATE"

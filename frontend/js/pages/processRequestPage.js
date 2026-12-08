@@ -6,46 +6,46 @@ import {
     getRequestById,
     getWorkflowStepsByRequestType,
     getRequestHistory,
-    getTypeFields, 
+    getTypeFields,
     getRequestFields,
     getRequestNotesByRequestId,
-    saveRequestFields, 
+    saveRequestFields,
     updateRequest,
-    saveRequestNote, 
-    prepareApproval, 
-    getRequestApproval, 
+    saveRequestNote,
+    prepareApproval,
+    getRequestApproval,
     reviewApproval
 } from "../api/requestApi.js";
 import {
     loadPage
-} from "../router.js"; 
+} from "../router.js";
 // import request render helper
 import {
     renderProcessRequestForm,
     loadRequestHistory,
-    loadRequestNotes, 
-    renderApprovalRequestForm, 
+    loadRequestNotes,
+    renderApprovalRequestForm,
     renderReviewApprovalForm
 } from "../utils/requestRenderHelper.js";
 
 // import date formatting helpers
 import {
-    formatDateForDisplay, 
+    formatDateForDisplay,
     formatDateForInput
 } from "../utils/dateHelper.js";
 
 // text format
 import {
     formatFieldName
-} from "../utils/textFormatHelper.js"; 
+} from "../utils/textFormatHelper.js";
 
 export async function loadProcessRequestPage(requestId, confirmation = null) {
 
     const contentArea = document.getElementById("contentArea");
 
     try {
-        // Retrieve the request and requestHistory together 
-        // update this to include request note and request field API calls once implemented on the backend 
+        // Retrieve the request and requestHistory together
+        // update this to include request note and request field API calls once implemented on the backend
         const [request, requestHistory, requestNotes] =
             await Promise.all([
                 getRequestById(requestId),
@@ -98,13 +98,11 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
                     <span class="info-value" id="submitted-by"></span>
                 </div>
 
-
                 <div class="info-item">
                     <span class="info-label">Request Date</span>
 
                     <span class="info-value" id="submission-date"></span>
                 </div>
-
 
                 <div class="info-item">
                     <span class="info-label">Confidentiality Level</span>
@@ -116,22 +114,22 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
         `;
 
         staticCard.querySelector("#request-type")
-            .textContent = request.request_type; 
+            .textContent = request.request_type;
 
         staticCard.querySelector("#submitted-by")
-            .textContent = formatFieldName(request.submitted_by); 
+            .textContent = formatFieldName(request.submitted_by);
 
         staticCard.querySelector("#submission-date")
-            .textContent = formatDateForDisplay(request.submission_date); 
+            .textContent = formatDateForDisplay(request.submission_date);
         staticCard.querySelector("#confidentiality")
-            .textContent = formatFieldName(request.confidentiality_level); 
+            .textContent = formatFieldName(request.confidentiality_level);
 
         // process request card
         const requestForm =
             renderProcessRequestForm(
                 request,
                 workflowSteps,
-                typeFields, 
+                typeFields,
                 fieldValues
             );
 
@@ -165,7 +163,6 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             </div>
         `;
 
-
         // Render the cards within the content area
         contentArea.replaceChildren(
             staticCard,
@@ -198,7 +195,7 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             contentArea.prepend(notice);
         }
 
-        confirmation = ''; 
+        confirmation = '';
 
         // =====================================
         // APPROVAL NOTIFICATION
@@ -290,7 +287,7 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
                     approvalNotification.textContent =
                         "Management approval required for this request.";
 
-                    const managerName = request.manager_name; 
+                    const managerName = request.manager_name;
 
                     const prepareApprovalButton =
                         document.createElement("button");
@@ -382,13 +379,12 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
 
             try {
                 if (tab.dataset.tab === "history") {
-                    
+
                     const latestHistory =
                         await getRequestHistory(requestId);
 
                     loadRequestHistory(activityContent, latestHistory);
                 } else if (tab.dataset.tab === "notes") {
-
 
                     const requestNotes =
                         await getRequestNotesByRequestId(requestId);
@@ -401,7 +397,6 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             }
         });
 
-
         // ==============================
         // Single form submission
         // ==============================
@@ -409,8 +404,8 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
         const form =
             document.getElementById("process-request-form");
 
-        if (!form) { 
-            throw new Error (
+        if (!form) {
+            throw new Error(
                 "Unable to locate the process request form."
             );
         }
@@ -433,21 +428,20 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
                 if (message) {
                     message.textContent = "";
                     message.classList.remove("error");
-                    message.classList.remove("success"); 
+                    message.classList.remove("success");
                 }
             });
         }
 
         // Store the original form values for comparison.
-        const originalFormData = [...new FormData(form).entries()]; 
+        const originalFormData = [...new FormData(form).entries()];
 
-        // Store original request specific field values 
-        const originalFieldValues = collectRequestFieldValues(form); 
+        // Store original request specific field values
+        const originalFieldValues = collectRequestFieldValues(form);
 
-        // Store the submit button 
+        // Store the submit button
         const submitButton =
             form.querySelector("#save-changes-button");
-
 
         submitButton.addEventListener("click", async event => {
 
@@ -455,25 +449,23 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
 
             const message = form.querySelector(".feedback");
 
-            // Collect current form values 
-            const currentFormData = [...new FormData(form).entries()]; 
+            // Collect current form values
+            const currentFormData = [...new FormData(form).entries()];
 
-            // Colelct current field values 
-            const currentFieldValues = collectRequestFieldValues(form); 
+            // Collect current field values
+            const currentFieldValues = collectRequestFieldValues(form);
 
             // Check if values changes
             const requestDataChanged =
                 JSON.stringify(originalFormData) !==
-                JSON.stringify(currentFormData); 
+                JSON.stringify(currentFormData);
 
-            const fieldValuesChanged = 
-                JSON.stringify(originalFieldValues) !== 
-                JSON.stringify(currentFieldValues); 
+            const fieldValuesChanged =
+                JSON.stringify(originalFieldValues) !==
+                JSON.stringify(currentFieldValues);
 
-            const hasChanges = 
-                requestDataChanged || fieldValuesChanged; 
-
-            
+            const hasChanges =
+                requestDataChanged || fieldValuesChanged;
 
             // Do not submit if no changes were made.
             if (!hasChanges) {
@@ -492,72 +484,74 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             try {
                 await submitRequestUpdates(
                     form,
-                    requestId, 
-                    fieldValuesChanged, 
-                    requestDataChanged
+                    requestId,
+                    fieldValuesChanged,
+                    requestDataChanged,
+                    workflowSteps,
+                    currentStep,
+                    approvalRequired
                 );
 
-                    // Refresh request history after successful submission 
-                    const updatedHistory = await getRequestHistory(
-                        requestId, 
-                    ); 
+                // Refresh request history after successful submission
+                const updatedHistory = await getRequestHistory(
+                    requestId,
+                );
 
-                    // Display the refreshed history if the history tab is active 
-                    const activeTab = historyCard.querySelector(
-                        ".activity-tab.active"
-                    ); 
+                // Display the refreshed history if the history tab is active
+                const activeTab = historyCard.querySelector(
+                    ".activity-tab.active"
+                );
 
-                    if (activeTab?.dataset.tab === "history") { 
-                        loadRequestHistory(
-                            activityContent,
-                            updatedHistory
-                        ); 
+                if (activeTab?.dataset.tab === "history") {
+                    loadRequestHistory(
+                        activityContent,
+                        updatedHistory
+                    );
+                }
+
+                // Display the message on the existing form instead of reloading
+                if (message) {
+                    message.textContent =
+                        "Request updated successfully.";
+                    message.classList.remove("error");
+                    message.classList.add("success");
+                }
+
+            } catch (error) {
+                console.error(error);
+
+                if (
+                    error.message ===
+                    "A request cannot move backward in its workflow."
+                ) {
+                    const status =
+                        form.querySelector(
+                            '[name="current_step_id"]'
+                        );
+
+                    if (status) {
+                        status.classList.add("invalid");
+                        status.setAttribute(
+                            "aria-invalid",
+                            "true"
+                        );
                     }
+                }
 
-                    // Display the message on the existing form instead of reloading
-                    if (message) { 
-                        message.textContent =
-                            "Request updated successfully.";
-                        message.classList.remove("error"); 
-                        message.classList.add("success"); 
-                    }
+                if (message) {
+                    message.textContent =
+                        error.message ||
+                        "Unable to update request.";
 
-                } catch (error) {
-                    console.error(error);
-
-                    if (
-                        error.message ===
-                        "A request cannot move backward in its workflow."
-                    ) {
-                        const status =
-                            form.querySelector(
-                                '[name="current_step_id"]'
-                            );
-                            
-                        if (status) { 
-                            status.classList.add("invalid"); 
-                            status.setAttribute(
-                                "aria-invalid", 
-                                "true"
-                            ); 
-                        }
-                    }
-                        
-                    if (message) { 
-                        message.textContent = 
-                            error.message ||
-                            "Unable to update request.";
-
-                        message.classList.remove("success");
-                        message.classList.add("error"); 
-                    }
-                } finally { 
-                    if (submitButton) { 
-                        submitButton.disabled = false; 
-                    }
-                } 
+                    message.classList.remove("success");
+                    message.classList.add("error");
+                }
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
             }
-        );
+        });
 
         // Back Button event listener
         form.querySelector("#back-button")
@@ -615,24 +609,78 @@ function collectRequestFieldValues(form) {
 
 async function submitRequestUpdates(
     form,
-    requestId, 
-    fieldValuesChanged, 
-    requestDataChanged
+    requestId,
+    fieldValuesChanged,
+    requestDataChanged,
+    workflowSteps,
+    currentStep,
+    approvalRequired
 ) {
 
-    // If the request field values changed
-    if (fieldValuesChanged) { 
-        // Collect the new field values
-        const fieldValues =
-            collectRequestFieldValues(form); 
+    // Check required request values before saving request-specific fields.
+    // This prevents invalid main form data from causing a partial save.
+    if (requestDataChanged) {
+        const priority = form.querySelector('[name="priority_level"]')?.value;
+        const completion = form.querySelector('[name="expected_completion"]')?.value;
 
-        // Pass the updated fields to the backend 
-        await saveRequestFields(requestId, fieldValues); 
+        if (!["low", "medium", "high"].includes(priority)) {
+            throw new Error("Priority must be low, medium, or high.");
+        }
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(completion)) {
+            throw new Error("Expected completion must be a valid date in YYYY-MM-DD format.");
+        }
+
+        const [year, month, day] = completion.split("-").map(Number);
+        const parsed = new Date(Date.UTC(year, month - 1, day));
+        if (parsed.getUTCFullYear() !== year ||
+            parsed.getUTCMonth() !== month - 1 ||
+            parsed.getUTCDate() !== day) {
+            throw new Error("Expected completion must be a valid date in YYYY-MM-DD format.");
+        }
+
+        // Match the existing backend workflow validation before saving fields.
+        const selectedStepId = form.querySelector('[name="current_step_id"]')?.value;
+        const selectedStep = workflowSteps.find(
+            step => Number(step.workflow_step_id) === Number(selectedStepId)
+        );
+
+        if (!currentStep || !selectedStep) {
+            throw new Error("The selected workflow status is invalid.");
+        }
+
+        const currentNum = Number(currentStep.step_num);
+        const selectedNum = Number(selectedStep.step_num);
+
+        if (selectedNum < currentNum) {
+            throw new Error("A request cannot move backward in its workflow.");
+        }
+
+        if (selectedNum > currentNum + 1) {
+            throw new Error("A request cannot skip workflow steps.");
+        }
+
+        // Approval steps must use their separate manager approval actions.
+        if (approvalRequired && selectedNum > currentNum && (
+            ["hr_process", "approval", "review_approval"].includes(currentStep.step_code) ||
+            ["approval", "review_approval"].includes(selectedStep.step_code)
+        )) {
+            throw new Error("Use the Manager Approval actions to change this status.");
+        }
     }
 
+    // If the request field values changed
+    if (fieldValuesChanged) {
+        // Collect the new field values
+        const fieldValues =
+            collectRequestFieldValues(form);
 
-    if (requestDataChanged) { 
-        // Read the form values 
+        // Pass the updated fields to the backend
+        await saveRequestFields(requestId, fieldValues);
+    }
+
+    if (requestDataChanged) {
+        // Read the form values
         const requestData = {
             brief_summary:
                 form.querySelector('[name="brief_summary"]')?.value,
@@ -647,8 +695,6 @@ async function submitRequestUpdates(
                 form.querySelector('[name="current_step_id"]')?.value
         };
 
-        
-
         console.log(
             "Submitting request:",
             requestId,
@@ -657,7 +703,6 @@ async function submitRequestUpdates(
 
         return await updateRequest(requestId, requestData);
     }
-
 
     return null;
 }
@@ -692,8 +737,8 @@ function handleApprovalSubmission(form, requestId) {
         }
 
         submitButton.disabled = true;
-        console.log("Preparing approval request for: ", requestId); 
-        console.log("Approval Summary: ", summary); 
+        console.log("Preparing approval request for: ", requestId);
+        console.log("Approval Summary: ", summary);
 
         try {
 
@@ -709,7 +754,7 @@ function handleApprovalSubmission(form, requestId) {
                 "process-request",
                 requestId,
                 confirmation
-            ); 
+            );
 
         } catch (error) {
 

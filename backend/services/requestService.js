@@ -1,3 +1,4 @@
+
 const requestRepository = require("../repositories/requestRepository");
 const employeeService = require("./employeeService");
 const managementRepository = require("../repositories/requestManagementRepository");
@@ -224,24 +225,15 @@ async function updateRequest(requestId, actingEmployeeId, requestData) {
         data.brief_summary = data.brief_summary.trim();
     }
 
-    if (data.priority_level === "") {
-        data.priority_level = null;
-    }
-
     if (data.priority_level !== undefined &&
-        ![null, "low", "medium", "high"].includes(data.priority_level)) {
+        !["low", "medium", "high"].includes(data.priority_level)) {
         throw createServiceError(
-            "Priority must be low, medium, high, or blank.",
+            "Priority must be low, medium, or high.",
             "INVALID_PRIORITY"
         );
     }
 
-    if (data.expected_completion === "") {
-        data.expected_completion = null;
-    }
-
     if (data.expected_completion !== undefined &&
-        data.expected_completion !== null &&
         !isValidDate(data.expected_completion)) {
         throw createServiceError(
             "Expected completion must be a valid date in YYYY-MM-DD format.",

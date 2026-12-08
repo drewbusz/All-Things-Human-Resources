@@ -10,6 +10,7 @@
 
 import {
     getRequestById,
+    getRequestFields,
     getRequestHistory,
     getRequestNotesByRequestId,
     saveRequestNote
@@ -84,9 +85,10 @@ export async function loadViewRequestPage(requestId) {
 
     try {
         // Retrieve request details and activity.
-        const [request, requestHistory, requestNotes] =
+        const [request, requestFields, requestHistory, requestNotes] =
             await Promise.all([
                 getRequestById(requestId),
+                getRequestFields(requestId),
                 getRequestHistory(requestId),
                 getRequestNotesByRequestId(requestId)
             ]);
@@ -155,6 +157,35 @@ export async function loadViewRequestPage(requestId) {
         );
 
         // ----------------------------------------------------
+        // Read-only request-specific fields (D05)
+        // ----------------------------------------------------
+
+        const specificFieldsCard = document.createElement("div");
+        specificFieldsCard.classList.add("card");
+
+        specificFieldsCard.innerHTML = `
+            <h3>Request-Specific Fields</h3>
+            <hr>
+            <div class="card-row"></div>
+        `;
+
+        const specificFields =
+            specificFieldsCard.querySelector(".card-row");
+
+        requestFields.forEach(field => {
+            const value = field.field_val;
+
+            specificFields.appendChild(
+                createInfoField(
+                    field.field_label,
+                    field.field_type === "date" && value
+                        ? formatDateForDisplay(value)
+                        : value
+                )
+            );
+        });
+
+        // ----------------------------------------------------
         // Request activity tabs
         // ----------------------------------------------------
 
@@ -196,7 +227,6 @@ export async function loadViewRequestPage(requestId) {
             activityContent,
             requestHistory
         );
-
 
         // ==========================================
         // EMPLOYEE REQUEST ACTIVITY
@@ -312,13 +342,13 @@ export async function loadViewRequestPage(requestId) {
             }
         });
 
-
         // Display the completed request page.
         loadingMessage.remove();
 
         page.append(
             informationCard,
             detailsCard,
+            ...(requestFields.length ? [specificFieldsCard] : []),
             activityCard
         );
 

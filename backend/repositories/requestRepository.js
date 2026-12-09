@@ -107,13 +107,61 @@ async function getRequestHistoryByRequestId(
                 e.last_name
             ) AS changed_by,
             rh.modified_field,
-            rh.previous_value,
-            rh.current_value,
+            CASE
+                WHEN rh.modified_field = 'current_step_id'
+                    THEN COALESCE(
+                        previous_step.step_name,
+                        rh.previous_value
+                    )
+                WHEN rh.modified_field = 'assigned_emp_id'
+                    THEN COALESCE(
+                        CONCAT(
+                            previous_employee.first_name,
+                            ' ',
+                            previous_employee.last_name
+                        ),
+                        rh.previous_value
+                    )
+                ELSE rh.previous_value
+            END AS previous_value,
+            CASE
+                WHEN rh.modified_field = 'current_step_id'
+                    THEN COALESCE(
+                        current_step.step_name,
+                        rh.current_value
+                    )
+                WHEN rh.modified_field = 'assigned_emp_id'
+                    THEN COALESCE(
+                        CONCAT(
+                            current_employee.first_name,
+                            ' ',
+                            current_employee.last_name
+                        ),
+                        rh.current_value
+                    )
+                ELSE rh.current_value
+            END AS current_value,
             rh.date_modified,
             rh.type
         FROM request_history rh
         INNER JOIN employee e
             ON rh.created_by_emp_id = e.employee_id
+        LEFT JOIN workflow_step previous_step
+            ON rh.modified_field = 'current_step_id'
+            AND CAST(previous_step.workflow_step_id AS CHAR) =
+                rh.previous_value
+        LEFT JOIN workflow_step current_step
+            ON rh.modified_field = 'current_step_id'
+            AND CAST(current_step.workflow_step_id AS CHAR) =
+                rh.current_value
+        LEFT JOIN employee previous_employee
+            ON rh.modified_field = 'assigned_emp_id'
+            AND CAST(previous_employee.employee_id AS CHAR) =
+                rh.previous_value
+        LEFT JOIN employee current_employee
+            ON rh.modified_field = 'assigned_emp_id'
+            AND CAST(current_employee.employee_id AS CHAR) =
+                rh.current_value
         WHERE rh.request_id = ?
         ORDER BY
             rh.date_modified DESC,

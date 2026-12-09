@@ -199,7 +199,7 @@ export async function loadViewRequestPage(requestId) {
             <div class="activity-tabs">
                 <button
                     type="button"
-                    class="activity-tab active"
+                    class="activity-tab"
                     data-tab="history"
                 >
                     History
@@ -207,7 +207,7 @@ export async function loadViewRequestPage(requestId) {
 
                 <button
                     type="button"
-                    class="activity-tab"
+                    class="activity-tab active"
                     data-tab="notes"
                 >
                     Notes
@@ -222,11 +222,8 @@ export async function loadViewRequestPage(requestId) {
                 "#employee-activity-content"
             );
 
-        // Display history by default.
-        loadRequestHistory(
-            activityContent,
-            requestHistory
-        );
+        // Display Notes by default, consistently with other workspaces.
+        loadRequestNotes(activityContent, requestNotes, request.status_code !== "complete");
 
         // ==========================================
         // EMPLOYEE REQUEST ACTIVITY
@@ -254,14 +251,22 @@ export async function loadViewRequestPage(requestId) {
 
                 // Validate before submitting.
                 if (!noteText) {
+                    noteInput?.classList.add("invalid");
+                    noteInput?.setAttribute("aria-invalid", "true");
+                    noteMessage.className = "note-message error";
                     noteMessage.textContent =
                         "Enter a note before submitting.";
                     noteMessage.setAttribute("role", "alert");
+                    noteInput?.focus();
                     return;
                 }
 
+                noteInput?.classList.remove("invalid");
+                noteInput?.removeAttribute("aria-invalid");
+
                 addNoteButton.disabled = true;
                 addNoteButton.textContent = "Adding Note...";
+                noteMessage.className = "note-message";
                 noteMessage.textContent = "";
 
                 try {
@@ -280,12 +285,14 @@ export async function loadViewRequestPage(requestId) {
                     const confirmation =
                         activityContent.querySelector("#note-message");
 
+                    confirmation.className = "note-message success";
                     confirmation.textContent =
                         "Note added successfully.";
 
                     confirmation.setAttribute("role", "status");
 
                 } catch (error) {
+                    noteMessage.className = "note-message error";
                     noteMessage.textContent =
                         error.message || "Unable to add note.";
 

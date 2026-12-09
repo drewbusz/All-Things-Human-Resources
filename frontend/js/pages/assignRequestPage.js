@@ -364,14 +364,15 @@
                      const newMessage =
                          activityContent.querySelector("#note-message");
 
+                     newMessage.className = "note-message success";
                      newMessage.textContent = "Note added successfully.";
-                     newMessage.classList.add("success");
 
                  } catch (error) {
                      const message =
                          activityContent.querySelector("#note-message");
 
                      if (message) {
+                         message.className = "note-message error";
                          message.textContent =
                              error.message || "Unable to save note.";
                      }

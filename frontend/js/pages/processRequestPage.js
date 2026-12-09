@@ -144,7 +144,7 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
 
                 <button
                     type="button"
-                    class="activity-tab active"
+                    class="activity-tab"
                     data-tab="history"
                 >
                     History
@@ -152,7 +152,7 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
 
                 <button
                     type="button"
-                    class="activity-tab"
+                    class="activity-tab active"
                     data-tab="notes"
                 >
                     Notes
@@ -175,11 +175,8 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
                 "#activity-content"
             );
 
-        // Display request history by default
-        loadRequestHistory(
-            activityContent,
-            requestHistory
-        );
+        // Display Notes by default, consistently with assignment.
+        loadRequestNotes(activityContent, requestNotes);
 
         // Display confirmation after a successful patch operation.
         if (confirmation) {
@@ -337,10 +334,20 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
                 const noteMessage = activityContent.querySelector("#note-message");
 
                 if (!noteText) {
+                    const noteInput = activityContent.querySelector("#new-note");
+                    noteInput?.classList.add("invalid");
+                    noteInput?.setAttribute("aria-invalid", "true");
+                    noteMessage.className = "note-message error";
                     noteMessage.textContent = "Enter a note before submitting.";
+                    noteInput?.focus();
                     return;
                 }
 
+                const noteInput = activityContent.querySelector("#new-note");
+                noteInput?.classList.remove("invalid");
+                noteInput?.removeAttribute("aria-invalid");
+                noteMessage.className = "note-message";
+                noteMessage.textContent = "";
                 addNoteButton.disabled = true;
 
                 try {
@@ -352,12 +359,14 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
 
                     loadRequestNotes(activityContent, updatedNotes);
 
-                    activityContent.querySelector("#note-message").textContent =
-                        "Note added successfully.";
+                    const successMessage = activityContent.querySelector("#note-message");
+                    successMessage.className = "note-message success";
+                    successMessage.textContent = "Note added successfully.";
                 } catch (error) {
                     const message = activityContent.querySelector("#note-message");
 
                     if (message) {
+                        message.className = "note-message error";
                         message.textContent =
                             error.message || "Unable to save note.";
                     }

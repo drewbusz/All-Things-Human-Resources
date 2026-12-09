@@ -6,6 +6,7 @@
  */
 
 import { getTypeFields } from "../api/requestApi.js";
+import { validateFormFields, clearFieldValidation } from "../utils/formValidationHelper.js";
 
 export async function loadSubmitRequestPage(actingEmployeeId) {
     const contentArea = document.getElementById("contentArea");
@@ -18,7 +19,7 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
 
             <form id="submit-request-form">
                 <div class="form-field">
-                    <label for="request-type">Request Type</label>
+                    <label for="request-type">Request Type <span aria-hidden="true">*</span></label>
                     <select id="request-type" required>
                         <option value="">Select Request Type</option>
                     </select>
@@ -27,7 +28,7 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
                 <div id="request-type-fields"></div>
 
                 <div class="form-field">
-                    <label for="request-description">Request Description</label>
+                    <label for="request-description">Request Description <span aria-hidden="true">*</span></label>
                     <textarea
                         id="request-description"
                         rows="6"
@@ -44,7 +45,7 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
                     </button>
                 </div>
 
-                <p id="submission-message" role="status" aria-live="polite"></p>
+                <p id="submission-message" class="feedback" role="status" aria-live="polite"></p>
             </form>
         </div>
     `;
@@ -56,6 +57,19 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
     const submitButton = contentArea.querySelector("#submit-request-button");
     const message = contentArea.querySelector("#submission-message");
     let fieldLoadId = 0;
+    // Show all missing required values instead of only the first browser prompt.
+    form.noValidate = true;
+    clearFieldValidation(form);
+
+    function showMessage(text, type = "error") {
+        message.textContent = text;
+        message.className = `feedback ${type}`;
+    }
+
+    function clearMessage() {
+        message.textContent = "";
+        message.className = "feedback";
+    }
 
     // Retrieve available request types.
     submitButton.disabled = true;
@@ -78,8 +92,7 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
     } catch (error) {
         requestType.innerHTML =
             `<option value="">Request types unavailable</option>`;
-        message.textContent =
-            "Unable to load request types. Please try again.";
+        showMessage("Unable to load request types. Please try again.");
         submitButton.disabled = true;
     }
 
@@ -87,7 +100,7 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
     requestType.addEventListener("change", async () => {
         const thisLoadId = ++fieldLoadId;
         fieldContainer.replaceChildren();
-        message.textContent = "";
+        clearMessage();
         submitButton.disabled = true;
 
         if (!requestType.value) return;
@@ -105,6 +118,12 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
                 label.className = "field-label";
                 label.htmlFor = fieldId;
                 label.textContent = field.field_label;
+                if (field.is_required) {
+                    const requiredMark = document.createElement("span");
+                    requiredMark.textContent = " *";
+                    requiredMark.setAttribute("aria-hidden", "true");
+                    label.appendChild(requiredMark);
+                }
 
                 const valueContainer = document.createElement("div");
                 valueContainer.className = "field-value";
@@ -134,21 +153,27 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
             submitButton.disabled = false;
         } catch (error) {
             if (thisLoadId !== fieldLoadId) return;
-            message.textContent =
-                error.message || "Unable to load request fields.";
+            showMessage(error.message || "Unable to load request fields.");
         }
     });
 
     // Submit the new request and its dynamic field values together.
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        message.textContent = "";
+        clearMessage();
 
-        if (!form.reportValidity()) return;
-
-        if (!description.value.trim()) {
-            message.textContent = "Please enter a request description.";
-            description.focus();
+        const invalidFields = validateFormFields(form);
+        // Required text fields must not contain only whitespace.
+        const requiredTextFields = [...form.querySelectorAll("input[required], textarea[required]")]
+            .filter(field => field.type !== "date" && field.type !== "number" && !field.value.trim());
+        requiredTextFields.forEach(field => {
+            field.classList.add("invalid");
+            field.setAttribute("aria-invalid", "true");
+        });
+        const invalid = [...new Set([...invalidFields, ...requiredTextFields])];
+        if (invalid.length) {
+            showMessage("Please complete the highlighted required fields before submitting.");
+            invalid[0].focus();
             return;
         }
 
@@ -182,12 +207,14 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
 
             form.reset();
 
-            message.textContent =
+            showMessage(
                 `HR request submitted successfully. ` +
-                `Your Request ID is #${result.data.request_id}.`;
+                `Your Request ID is #${result.data.request_id}.`,
+                "success"
+            );
 
         } catch (error) {
-            message.textContent = error.message;
+            showMessage(error.message || "Request submission failed.");
             submitButton.disabled = false;
         }
     });
@@ -196,6 +223,10 @@ export async function loadSubmitRequestPage(actingEmployeeId) {
         ++fieldLoadId;
         fieldContainer.replaceChildren();
         submitButton.disabled = true;
-        message.textContent = "";
+        clearMessage();
+        form.querySelectorAll(".invalid").forEach(field => {
+            field.classList.remove("invalid");
+            field.removeAttribute("aria-invalid");
+        });
     });
 }

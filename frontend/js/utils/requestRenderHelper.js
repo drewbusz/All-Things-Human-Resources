@@ -49,78 +49,115 @@ export function renderProcessRequestForm(
 
             <h3 id="process-request-heading"></h3>
             <hr>
-            <div id="request-fields">
-            </div>
+
+            <div id="request-fields"></div>
+
             <hr>
 
             <div class="process-form-layout">
-            <!-- Row 1: Three columns -->
-            <div class="form-field">
-                <label for="expected-completion">Expected Completion</label>
-                <input type="date" id="expected-completion" name="expected_completion">
+
+                <!-- Row 1: Three columns -->
+
+                <div class="form-field">
+                    <label for="expected-completion">
+                        Expected Completion
+                    </label>
+                    <input type="date"
+                        id="expected-completion"
+                        name="expected_completion"
+                        required>
+                </div>
+
+                <div class="form-field">
+                    <label for="current-step-id">
+                        Current Status
+                    </label>
+                    <select id="current-step-id"
+                        name="current_step_id"
+                        required>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="request-priority">
+                        Priority Level
+                    </label>
+
+                    <select id="request-priority"
+                        name="priority_level"
+                        required>
+                        <option value="">Select Priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+
+                <!-- Row 2: Full-width summary -->
+
+                <div class="form-field summary-field">
+                    <label for="request-summary">Summary</label>
+
+                    <textarea id="request-summary"
+                        name="brief_summary"></textarea>
+                </div>
+
             </div>
 
-            <div class="form-field">
-                <label for="current-step-id">Current Status</label>
-                <select id="current-step-id" name="current_step_id" required></select>
-            </div>
-
-            <div class="form-field">
-                <label for="request-priority">Priority Level</label>
-
-                <select id="request-priority" name="priority_level">
-                    <option value=""></option>
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                </select>
-            </div>
-
-            <!-- Row 2: Full-width summary -->
-
-            <div class="form-field summary-field">
-                <label for="request-summary">Summary</label>
-                <textarea id="request-summary" name="brief_summary"></textarea>
-            </div>
-
-        </div>
             <div class="form-actions" id="form-actions">
-            <button type="button" id="back-button">Back</button>
-                <p class="feedback"></p>
-                <button type="submit" id="save-changes-button">Save Changes</button>
+                <button type="button" id="back-button">
+                    Back
+                </button>
+
+                <p id="process-request-message"
+                    class="feedback"
+                    role="status"></p>
+
+                <button type="submit" id="save-changes-button">
+                    Save Changes
+                </button>
             </div>
+
         </div>
     `;
-
-    // Add required field indicators.
-    addRequiredFieldIndicators(requestForm);
 
     // ---------------------------------------
     // Safely populate the request information
     // ---------------------------------------
+
     // Request Heading
-    requestForm.querySelector("#process-request-heading").textContent = `HR Request Processing | Request ID: ${request.request_id} | Current Owner: ${formatFieldName(request.assigned_to)}`;
+    requestForm.querySelector("#process-request-heading")
+        .textContent =
+        `HR Request Processing | Request ID: ${request.request_id} | Current Owner: ${formatFieldName(request.assigned_to)}`;
 
     // Expected completion date
-    requestForm.querySelector("#expected-completion").value = formatDateForInput(request.expected_completion);
+    requestForm.querySelector("#expected-completion").value =
+        formatDateForInput(request.expected_completion) ?? "";
 
     // Request Summary
-    requestForm.querySelector("#request-summary").value = request.brief_summary ?? "";
+    requestForm.querySelector("#request-summary").value =
+        request.brief_summary ?? "";
 
     // Priority Level
-    requestForm.querySelector("#request-priority").value = request.priority_level ?? "";
+    requestForm.querySelector("#request-priority").value =
+        request.priority_level ?? "";
 
     // Status Options
-    const statusSelect = requestForm.querySelector("#current-step-id");
+    const statusSelect =
+        requestForm.querySelector("#current-step-id");
 
     statusSelect.innerHTML = statusOptions;
 
     // Append dynamically rendered request fields
-    const requestFieldsContainer = requestForm.querySelector("#request-fields");
+    const requestFieldsContainer =
+        requestForm.querySelector("#request-fields");
 
     fieldRows.forEach(row => {
         requestFieldsContainer.appendChild(row);
     });
+
+    // Add required field indicators
+    addRequiredFieldIndicators(requestForm);
 
     return requestForm;
 }
@@ -196,8 +233,6 @@ export function renderAuthorizedRequestProcessingForm(
         </div>
     `;
 
-    // Make all fields required
-    addRequiredFieldIndicators(requestForm);
 
     // Confidentiality selection
     const confidentialitySelect = requestForm.querySelector("#assignment-confidentiality");
@@ -284,6 +319,10 @@ export function renderAuthorizedRequestProcessingForm(
     // Populate existing completion date
     requestForm.querySelector("#assignment-completion").value = formatDateForInput(request.expected_completion) ?? "";
 
+    // Make all fields required
+    addRequiredFieldIndicators(requestForm);
+
+    // Return the form 
     return requestForm;
 }
 

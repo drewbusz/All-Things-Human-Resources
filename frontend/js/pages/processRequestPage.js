@@ -39,6 +39,12 @@ import {
     formatFieldName
 } from "../utils/textFormatHelper.js";
 
+// Form Validation 
+import {
+    validateFormFields,
+    clearFieldValidation
+} from "../utils/formValidationHelper.js";
+
 export async function loadProcessRequestPage(requestId, confirmation = null) {
 
     const contentArea = document.getElementById("contentArea");
@@ -133,6 +139,7 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
                 fieldValues
             );
 
+
         // request activity card
         const historyCard =
             document.createElement("div");
@@ -170,6 +177,13 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             historyCard
         );
 
+        // Use custom validation to identify all invalid fields 
+        requestForm.noValidate = true; 
+
+        // Initialize automatic clearing of corrected fields 
+        clearFieldValidation(requestForm); 
+
+        // Store reference to the activity content to load notes and history
         const activityContent =
             historyCard.querySelector(
                 "#activity-content"
@@ -330,32 +344,40 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             const addNoteButton = event.target.closest("#add-note-button");
 
             if (addNoteButton) {
-                const noteText = activityContent.querySelector("#new-note")?.value.trim();
-                const noteMessage = activityContent.querySelector("#note-message");
+                const noteInput =
+                    activityContent.querySelector("#new-note"); 
+
+                const noteText =
+                    activityContent.querySelector("#new-note")?.value.trim();
+
+                const noteMessage =
+                    activityContent.querySelector("#note-message");
 
                 if (!noteText) {
-                    const noteInput = activityContent.querySelector("#new-note");
-                    noteInput?.classList.add("invalid");
-                    noteInput?.setAttribute("aria-invalid", "true");
+                   
+                    noteInput.classList.add("invalid");
+                    noteInput.setAttribute("aria-invalid", "true");
+
                     noteMessage.className = "note-message error";
-                    noteMessage.textContent = "Enter a note before submitting.";
-                    noteInput?.focus();
+                    noteMessage.textContent =
+                        "Please enter a note before submitting.";
+
+                    noteInput.focus();
+
                     return;
                 }
 
-                const noteInput = activityContent.querySelector("#new-note");
-                noteInput?.classList.remove("invalid");
-                noteInput?.removeAttribute("aria-invalid");
-                noteMessage.className = "note-message";
-                noteMessage.textContent = "";
+                // Clear previous validation and feedback.
+                noteInput.classList.remove("invalid");
+                noteInput.removeAttribute("aria-invalid");
+
                 addNoteButton.disabled = true;
 
                 try {
                     await saveRequestNote(noteText, requestId);
 
-                    const updatedNotes = await getRequestNotesByRequestId(
-                        requestId
-                    );
+                    const updatedNotes =
+                        await getRequestNotesByRequestId(requestId);
 
                     loadRequestNotes(activityContent, updatedNotes);
 
@@ -419,29 +441,6 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             );
         }
 
-        // Clear Status validation when user changes it
-        const status =
-            form.querySelector(
-                '[name="current_step_id"]'
-            );
-
-        if (status) {
-            status.addEventListener("change", () => {
-
-                status.classList.remove("invalid");
-                status.removeAttribute("aria-invalid");
-
-                const message =
-                    form.querySelector(".feedback");
-
-                if (message) {
-                    message.textContent = "";
-                    message.classList.remove("error");
-                    message.classList.remove("success");
-                }
-            });
-        }
-
         // Store the original form values for comparison.
         const originalFormData = [...new FormData(form).entries()];
 
@@ -452,7 +451,7 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
         const submitButton =
             form.querySelector("#save-changes-button");
 
-        submitButton.addEventListener("click", async event => {
+        form.addEventListener("submit", async event => {
 
             event.preventDefault();
 
@@ -485,6 +484,10 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
                 }
 
                 return;
+            }
+            // Validate required fields before submitting changes. 
+            if (!validateFormFields(form)) { 
+                return; 
             }
 
             // Disable the button only when an update will be submitted.
@@ -529,36 +532,34 @@ export async function loadProcessRequestPage(requestId, confirmation = null) {
             } catch (error) {
                 console.error(error);
 
-                if (
-                    error.message ===
-                    "A request cannot move backward in its workflow."
-                ) {
-                    const status =
-                        form.querySelector(
-                            '[name="current_step_id"]'
-                        );
+                // Highlight invalid workflow status selections 
+                const workflowErrors = [ 
+                    "A request cannot move backward in its workflow.",
+                    "A request cannot skip workflow steps.",
+                    "The selected workflow status is invalid.",
+                    "Use the Manager Approval actions to change this status."
+                ];
 
-                    if (status) {
-                        status.classList.add("invalid");
-                        status.setAttribute(
-                            "aria-invalid",
-                            "true"
-                        );
+                if (workflowErrors.includes(error.message)) { 
+                    const status =
+                        form.querySelector('[name="current_step_id"]'); 
+
+                    if (status) { 
+                        status.classList.add("invalid"); 
+                        status.setAttribute("aria-invalid", "true"); 
+                        status.focus(); 
                     }
                 }
-
-                if (message) {
+                if (message) { 
                     message.textContent =
                         error.message ||
-                        "Unable to update request.";
+                        "Unable to update the request"; 
 
-                    message.classList.remove("success");
-                    message.classList.add("error");
+                    message.classList.remove("success"); 
+                    message.classList.add("error"); 
                 }
             } finally {
-                if (submitButton) {
-                    submitButton.disabled = false;
-                }
+                submitButton.disabled = false; 
             }
         });
 

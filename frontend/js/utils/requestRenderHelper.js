@@ -386,45 +386,37 @@ export function renderRequestIntakeForm(
     const requestTypeSelect =
         requestForm.querySelector("#request-type");
 
+    const hasFieldValues = fieldValues.some(
+        field => field.field_val != null &&
+            String(field.field_val).trim() !== ""
+    );
+    
+    console.log("Field Values Detected: ", hasFieldValues); 
+    console.log(typeFields); 
+    console.log(fieldValues); 
+
     if (activeRequestTypes.length === 0) {
-        const option = document.createElement("option");
+        requestTypeSelect.add(new Option("No active request types available."));
 
-        option.value = "";
-        option.textContent = "No active request types available.";
-
-        requestTypeSelect.appendChild(option);
         requestTypeSelect.disabled = true;
         requestForm.querySelector('button[type="submit"]').disabled = true;
-    } else {
 
-        const fieldValsPresent = fieldValues.length > 0;
+    } else if (hasFieldValues) {
+        // Display only the current request type when field values are present
+        requestTypeSelect.add(new Option(
+            formatFieldName(request.request_type), request.request_type_id
+        ));
+        requestTypeSelect.value = String(request.request_type_id);
 
-        if (fieldValsPresent) {
-            const option = document.createElement("option");
-
-            option.value = request.request_type_id;
-            option.textContent = formatFieldName(request.request_type);
-
-            requestTypeSelect.appendChild(option);
-            requestTypeSelect.value = String(request.request_type_id);
-        } else {
-
-            // Populate available request types
-            activeRequestTypes.forEach(type => {
-
-                const option = document.createElement("option");
-
-                option.value = type.request_type_id;
-                option.textContent = formatFieldName(type.name);
-
-                requestTypeSelect.appendChild(option);
-            });
-
-            // Select current request type
-            requestTypeSelect.value =
-                String(request.request_type_id);
-        }
-
+    } else { 
+        // Populate all available request types. 
+        activeRequestTypes.forEach(type => {
+            requestTypeSelect.add(new Option(
+                formatFieldName(type.name),
+                type.request_type_id
+            ));
+        }); 
+        requestTypeSelect.value = String(request.request_type_id); 
     }
 
     return requestForm;
@@ -807,7 +799,7 @@ export function renderManagerApprovalForm(
 }
 
 // RENDER FIELD ROWS
-function renderFieldRows(requestFields, fieldValues = []) {
+export function renderFieldRows(requestFields, fieldValues = []) {
 
     // Match saved values to their field definitions
     const savedValues = new Map(

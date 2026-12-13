@@ -24,7 +24,8 @@ import {
 import {
     renderRequestIntakeForm,
     loadRequestHistory,
-    loadRequestNotes
+    loadRequestNotes, 
+    renderFieldRows
 } from "../utils/requestRenderHelper.js";
 import { getAssignableEmployees } from "../api/employeeApi.js";
 import { formatDateForDisplay } from "../utils/dateHelper.js";
@@ -285,6 +286,34 @@ export async function loadIntakeRequestPage(
             }
         });
 
+
+        // ================================
+        // Request Form event listeners
+        // ================================
+        const requestTypeSelect =
+            requestForm.querySelector("#request-type");
+
+        requestTypeSelect.addEventListener("change", async event => {
+
+            const selectedRequestType = event.target.value;
+
+            const newTypeFields =
+                await getTypeFields(selectedRequestType); 
+                
+            const newFieldValues = []; 
+
+            console.log(newTypeFields); 
+
+            const fieldsContainer = requestForm.querySelector("#request-fields"); 
+
+            fieldsContainer.replaceChildren(); 
+
+            const newFieldRows = renderFieldRows(newTypeFields, newFieldValues); 
+
+            newFieldRows.forEach(row => {
+                fieldsContainer.appendChild(row);
+            }); 
+        }); 
         
         // Return to the immediately preceding page.
         requestForm.querySelector("#back-button")
@@ -351,21 +380,18 @@ export async function loadIntakeRequestPage(
                 formData.entries() 
             ); 
 
-            if (fieldValuesChanged) { 
-                await saveRequestFields(requestId, currentFieldValues); 
-
-                requestFieldsSaved = true; 
-            }
-
-            // Track whether intake was already completed 
             let intakeAlreadyCompleted = false; 
-
+            let intakeSaved = false; 
+                        
             try { 
                 // Submit intake review through the backend API 
                 await reviewIntakeRequest(
                     requestId,
                     updateData
                 ); 
+
+                intakeSaved = true; 
+
             } catch (error) { 
                 // Allow the user to proceed to assignment if intake
                 // has already been completed 
@@ -377,6 +403,13 @@ export async function loadIntakeRequestPage(
                 } else { 
                     throw error; 
                 }
+            }
+
+            // Save request-specific field values after updating request type 
+            if (fieldValuesChanged) { 
+                await saveRequestFields(requestId, currentFieldValues); 
+
+                requestFieldsSaved = true; 
             }
 
             // Create confirmation for the destination page.
